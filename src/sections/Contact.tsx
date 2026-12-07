@@ -29,8 +29,10 @@ interface Draft {
 type Response = { status: number; label: string; lines: string[]; tone: 'ok' | 'error'; mailto?: string }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-/** The site is static, so FormSubmit relays the message to the inbox. */
-const ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`
+/** The site is static, so Web3Forms relays the message to the inbox the access key belongs to. */
+const ENDPOINT = 'https://api.web3forms.com/submit'
+/** Public by design: it only allows sending to that one inbox. */
+const ACCESS_KEY = '0ad384de-6914-491c-a45f-0fe931d136b8'
 
 function validate(d: Draft, errors: { name: string; email: string; message: string }): string[] {
   const found: string[] = []
@@ -46,17 +48,16 @@ async function deliver(d: Draft, subject: string): Promise<boolean> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
+        access_key: ACCESS_KEY,
         name: d.name.trim(),
         email: d.email.trim(),
         message: d.message.trim(),
-        _subject: subject,
-        _template: 'table',
+        subject,
       }),
       signal: AbortSignal.timeout(15_000),
     })
-    // FormSubmit answers 200 with success: "false" for rejected or not-yet-activated forms.
-    const data = (await res.json()) as { success?: string | boolean }
-    return res.ok && String(data.success) === 'true'
+    const data = (await res.json()) as { success?: boolean }
+    return res.ok && data.success === true
   } catch {
     return false
   }

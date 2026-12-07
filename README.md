@@ -48,10 +48,11 @@ and `?lang=fa` links straight to the Persian version.
 
 ## Contact form
 
-The site has no backend, so the form posts to [FormSubmit](https://formsubmit.co), which emails
-the message to `CONTACT_EMAIL` in `src/data/profile.ts`. A new address must be activated once:
-send a message through the form, then click the link FormSubmit emails to that address.
-If delivery fails, the visitor is offered a `mailto:` link instead.
+The site has no backend, so the form posts to [Web3Forms](https://web3forms.com), which emails
+the message to the inbox that `ACCESS_KEY` in `src/sections/Contact.tsx` was created for.
+To deliver somewhere else, create a key for that address and also update `CONTACT_EMAIL` in
+`src/data/profile.ts` (used by the email links). If delivery fails, the visitor is offered a
+`mailto:` link instead.
 
 ## Structure
 

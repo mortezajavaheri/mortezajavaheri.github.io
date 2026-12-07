@@ -1,7 +1,7 @@
 import type { Localized } from '@/i18n/lang'
 import type { Profile } from '@/types/content'
 
-/** Where the contact form delivers and the email button points. */
+/** Where the email links point. The contact form delivers to the inbox of its access key. */
 export const CONTACT_EMAIL = 'thisisjavaheri@gmail.com'
 
 const shared = {
