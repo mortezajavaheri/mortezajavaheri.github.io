@@ -262,7 +262,8 @@ export function Contact() {
             eyebrow={t.contact.eyebrow}
             title={
               <>
-                {t.contact.title} <span className="text-fg-dim">{t.contact.titleDim}</span>
+                {t.contact.title}
+                {t.contact.titleDim && <span className="text-fg-dim"> {t.contact.titleDim}</span>}
               </>
             }
             description={t.contact.description}

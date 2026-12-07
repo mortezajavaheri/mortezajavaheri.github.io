@@ -36,13 +36,6 @@ export default defineConfig(({ mode }) => {
       siteUrl(env.VITE_SITE_URL ?? ''),
     ],
 
-    define: {
-      __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
-      __APP_VERSION__: JSON.stringify(
-        process.env.npm_package_version ?? '1.0.0',
-      ),
-    },
-
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

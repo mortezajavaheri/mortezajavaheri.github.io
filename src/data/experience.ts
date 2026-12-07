@@ -41,19 +41,24 @@ export const experience: Localized<Experience[]> = {
       systems: ['Enterprise ERP', 'Release Management & Deployment Platform', 'Bonyad Mostazafan Welfare Services'],
       highlights: [
         {
-          title: 'Release management platform (own initiative, CEO-approved)',
+          title: 'ERP in production',
           detail:
-            'Designed and built a system that replaced manual per-client updates: a central support panel plus a polling Windows Service agent on each client server, used by the 8-person support team for all internet-connected clients.',
+            'Core-team backend work on an ERP built from scratch: finance, accounting, inventory, treasury, sales and payroll across 12+ modules, used by approximately 120–150 client companies.',
         },
         {
-          title: 'Safe database releases',
+          title: 'Design at scale',
           detail:
-            'Git-versioned schema snapshots with PR-style review and numbered releases; automatic pre-update backups, transactional schema changes with rollback, and a maintenance page during deployment.',
+            'Database design in a SQL Server schema of approximately 700 tables, plus requirements analysis, architecture decisions and technical planning.',
         },
         {
-          title: 'Per-center access and data isolation',
+          title: 'Welfare services platform, backend owner',
           detail:
-            'User, role and permission management with separate access levels and isolated data for each organizational center, plus real-time features with SignalR.',
+            'Database, business logic and REST APIs for Bonyad Mostazafan: accommodation, appointments, insurance, vehicle services, credit purchases and surveys, with per-center data isolation and SignalR.',
+        },
+        {
+          title: 'Release automation, own initiative',
+          detail:
+            'A support panel and a Windows Service agent that replaced manual client updates, with reviewed schema changes, automatic backups and rollback. Used by the 8-person support team.',
         },
       ],
     },
@@ -97,70 +102,75 @@ export const experience: Localized<Experience[]> = {
   fa: [
     {
       ...behin,
-      title: 'برنامه‌نویس .NET',
+      title: 'توسعه‌دهنده .NET',
       domain: 'بهینه‌سازان اطلاعات پویا',
       location: 'تهران',
       period: 'مرداد ۱۴۰۴ تاکنون',
       summary:
-        'عضو تیم اصلی ERP شرکت هستم؛ نرم‌افزاری که از صفر ساختیم و امروز حدود ۱۲۰ تا ۱۵۰ شرکت با آن کار می‌کنند. مالی، حسابداری، انبار، خزانه‌داری، فروش و حقوق و دستمزد را پوشش می‌دهد و با معماری لایه‌ای، بیش از ۱۲ ماژول و حدود ۷۰۰ جدول دارد.',
+        'عضو تیم اصلی توسعه یک سامانه ERP سازمانی که از ابتدا طراحی و به بهره‌برداری رسیده است. مسئولیت بک‌اند سامانه خدمات رفاهی بنیاد مستضعفان را نیز بر عهده داشته‌ام.',
       responsibilities: [
-        'پیاده‌سازی بخش‌های بک‌اند و فرایندهای پیچیده مالی و اداری',
-        'مشارکت در تحلیل نیازها، طراحی پایگاه داده، تصمیم‌گیری درباره معماری و برنامه‌ریزی فنی',
-        'هماهنگ کردن بخشی از کارهای تیم و کمک به استقرار و نگهداری برنامه روی IIS',
-        'توسعه بک‌اند سامانه خدمات رفاهی بنیاد مستضعفان',
+        'توسعه بک‌اند و پیاده‌سازی فرایندهای پیچیده کسب‌وکار در سامانه ERP',
+        'مشارکت در تحلیل نیازمندی‌ها، طراحی پایگاه داده، تصمیم‌گیری‌های معماری و برنامه‌ریزی فنی',
+        'هماهنگی بخشی از وظایف توسعه و مشارکت در استقرار و نگهداری سامانه روی IIS',
+        'تحلیل، طراحی پایگاه داده و توسعه APIهای سامانه خدمات رفاهی',
       ],
-      systems: ['ERP سازمانی', 'سامانه انتشار و به‌روزرسانی', 'خدمات رفاهی بنیاد مستضعفان'],
+      systems: ['سامانه ERP سازمانی', 'سامانه مدیریت انتشار و استقرار', 'خدمات رفاهی بنیاد مستضعفان'],
       highlights: [
         {
-          title: 'پایان دادن به به‌روزرسانی دستی',
+          title: 'سامانه ERP در مقیاس عملیاتی',
           detail:
-            'پیشنهادش را خودم دادم و با تأیید مدیرعامل آن را طراحی کردم و ساختم: یک پنل مرکزی برای پشتیبانی و یک سرویس ویندوزی روی سرور هر مشتری. حالا تیم هشت‌نفره پشتیبانی همه مشتریانِ متصل به اینترنت را از همین‌جا به‌روز می‌کند.',
+            'شامل مالی، حسابداری، انبار، خزانه‌داری، فروش و حقوق و دستمزد در بیش از ۱۲ ماژول، با حدود ۱۲۰ تا ۱۵۰ شرکت استفاده‌کننده.',
         },
         {
-          title: 'تغییر پایگاه داده بدون دلهره',
-          detail:
-            'ساختار پایگاه داده در Git نگهداری می‌شود، هر تغییر پیش از انتشار بازبینی می‌شود و نسخه‌ها شماره دارند. قبل از هر به‌روزرسانی خودکار پشتیبان گرفته می‌شود و اگر خطایی رخ دهد، تغییرات برمی‌گردد.',
+          title: 'طراحی در پایگاه داده بزرگ',
+          detail: 'طراحی در پایگاه داده SQL Server با حدود ۷۰۰ جدول، همراه با تحلیل نیازمندی‌ها و مشارکت در تصمیم‌های معماری.',
         },
         {
-          title: 'هر مرکز، داده‌های خودش',
-          detail: 'در سامانه رفاهی، مدیریت کاربران، نقش‌ها و دسترسی‌ها را طوری طراحی کردم که هر مرکز سازمانی فقط اطلاعات خودش را ببیند. بخش‌های لحظه‌ای را هم با SignalR پیاده کردم.',
+          title: 'مسئول بک‌اند سامانه خدمات رفاهی',
+          detail:
+            'پیاده‌سازی ماژول‌های اقامت، نوبت‌دهی، بیمه، خدمات خودرو، خرید اعتباری و نظرسنجی، با تفکیک اطلاعات هر مرکز و قابلیت‌های بلادرنگ بر پایه SignalR.',
+        },
+        {
+          title: 'خودکارسازی به‌روزرسانی مشتریان',
+          detail:
+            'طرحی به پیشنهاد خودم و با تأیید مدیرعامل که جایگزین به‌روزرسانی دستی شد؛ همراه با بازبینی تغییرات پایگاه داده، پشتیبان‌گیری خودکار و امکان بازگشت. تیم هشت‌نفره پشتیبانی از آن استفاده می‌کند.',
         },
       ],
     },
     {
       ...kara,
-      title: 'برنامه‌نویس وب',
+      title: 'توسعه‌دهنده وب',
       domain: 'برنامه‌نویسان فناوری کارا',
       location: 'تهران',
       period: 'اردیبهشت ۱۴۰۳ تا تیر ۱۴۰۴',
-      summary: 'بعد از سه ماه کارآموزی، روی سامانه‌های رفاهی، فروشگاهی و آموزشی کار کردم؛ هم بک‌اند و هم صفحات Razor.',
+      summary: 'توسعه بک‌اند و رابط کاربری سامانه‌های رفاهی، فروشگاهی و آموزشی، پس از گذراندن سه ماه کارآموزی.',
       responsibilities: [
-        'سامانه رفاهی کارکنان شرکت ملی نفتکش: تحلیل نیازها، طراحی پایگاه داده، بک‌اند و رابط کاربری',
-        'فروشگاه اینترنتی کاج آبی (LoopTell): توسعه امکانات سایت و پنل مدیریت',
-        'همکاری در بازنویسی تاپ‌لرن (toplearn.com) برای سرعت بیشتر و امکانات تازه',
-        'نگهداری سایت‌های appleid24.ir، barnamenevisan.info و barnamenevisan.co با SQL Server و MongoDB',
+        'تحلیل، طراحی پایگاه داده و توسعه سامانه رفاهی کارکنان شرکت ملی نفتکش ایران',
+        'توسعه فروشگاه اینترنتی کاج آبی (LoopTell) و پنل مدیریت آن',
+        'مشارکت در بازنویسی سامانه تاپ‌لرن (toplearn.com) با هدف بهبود کارایی و افزودن امکانات جدید',
+        'پشتیبانی وب‌سایت‌های appleid24.ir، barnamenevisan.info و barnamenevisan.co با SQL Server و MongoDB',
       ],
-      systems: ['رفاهی نفتکش', 'فروشگاه LoopTell', 'تاپ‌لرن'],
+      systems: ['سامانه رفاهی نفتکش', 'فروشگاه LoopTell', 'تاپ‌لرن'],
       highlights: [
         {
-          title: 'رزرو اقامتگاه با قوانین دقیق',
-          detail: 'سقف رزرو بر اساس رده شغلی، خود کارمند، تعداد دفعات و محل اقامت تعیین می‌شود. رزرو غذای کارکنان را هم اضافه کردیم.',
+          title: 'رزرو اقامتگاه با قواعد سازمانی',
+          detail: 'اعمال سقف رزرو بر اساس رده شغلی، کاربر، تعداد دفعات و محل اقامت، به همراه ماژول رزرو غذای کارکنان.',
         },
         {
-          title: 'فروش تکی و عمده در یک فروشگاه',
-          detail: 'قیمت‌گذاری جدا برای خرده و عمده، تنوع کالا، پیش‌فاکتور، باشگاه مشتریان، تخفیف و پرداخت آنلاین و آفلاین.',
+          title: 'فروش خرده و عمده',
+          detail: 'قیمت‌گذاری مجزا، تنوع محصول، صدور پیش‌فاکتور، باشگاه مشتریان، تخفیف و پرداخت آنلاین و آفلاین.',
         },
       ],
     },
     {
       ...freelance,
-      title: 'برنامه‌نویس فول‌استک .NET (آزادکار)',
+      title: 'توسعه‌دهنده فول‌استک .NET (پروژه‌ای)',
       domain: 'فیزیوتراپی اکسین',
       location: 'تهران',
       period: 'اردیبهشت ۱۴۰۲ تا فروردین ۱۴۰۳',
-      summary: 'وب‌سایت کلینیک فیزیوتراپی اکسین (oxinphysio.com) را با ASP.NET Core و Razor از نو ساختم؛ هم ظاهر و هم پشت صحنه.',
-      responsibilities: ['نوبت‌گیری آنلاین با امکان انتخاب درمانگر', 'سابقه نوبت‌ها برای هر بیمار', 'نظرسنجی از مراجعان'],
-      systems: ['سایت و نوبت‌دهی کلینیک'],
+      summary: 'بازطراحی و توسعه کامل وب‌سایت کلینیک فیزیوتراپی اکسین (oxinphysio.com) با ASP.NET Core و Razor.',
+      responsibilities: ['نوبت‌دهی آنلاین با امکان انتخاب درمانگر', 'نمایش سابقه نوبت‌های بیمار', 'فرم‌های نظرسنجی بیماران'],
+      systems: ['وب‌سایت و نوبت‌دهی کلینیک'],
       highlights: [],
     },
   ],

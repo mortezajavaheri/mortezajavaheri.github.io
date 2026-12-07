@@ -3,8 +3,6 @@ import { usePreferences } from '@/hooks/usePreferences'
 import { cn } from '@/lib/cn'
 import { StatusDot } from './StatusDot'
 
-const BUILD = new Date(__BUILD_TIME__).toISOString().slice(0, 10)
-
 export function Footer() {
   const { effects, setEffects } = usePreferences()
   const { profile, t } = useContent()
@@ -15,9 +13,6 @@ export function Footer() {
         <div className="space-y-1.5">
           <p className="text-fg-muted">
             © {new Date().getFullYear()} {profile.name}
-          </p>
-          <p dir="ltr">
-            v{__APP_VERSION__} · build {BUILD} · static · no backend · React + Three.js
           </p>
         </div>
 

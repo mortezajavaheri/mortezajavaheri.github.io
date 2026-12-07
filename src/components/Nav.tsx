@@ -8,7 +8,6 @@ import { useScrolled } from '@/hooks/useScrolled'
 import { cn } from '@/lib/cn'
 import { pad2 } from '@/lib/format'
 import { duration, ease, stagger } from '@/animations/tokens'
-import { StatusDot } from './StatusDot'
 
 function Logo() {
   const { profile, t } = useContent()
@@ -87,10 +86,7 @@ function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => v
               </motion.li>
             ))}
           </motion.ul>
-          <div className="label-mono flex items-center justify-between">
-            <span className="flex items-center gap-2">
-              <StatusDot /> {t.chrome.online}
-            </span>
+          <div className="label-mono flex items-center justify-end">
             <a href="#terminal" onClick={onClose} className="text-fg-muted">
               $ {t.chrome.openTerminal}
             </a>
@@ -152,10 +148,6 @@ export function Nav() {
           </ul>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="label-mono hidden items-center gap-2 text-[10px] xl:flex">
-              <StatusDot />
-              <span className="text-fg-muted">{t.chrome.online}</span>
-            </span>
             <button
               type="button"
               lang={lang === 'en' ? 'fa' : 'en'}

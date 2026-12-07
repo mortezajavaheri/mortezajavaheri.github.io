@@ -3,16 +3,16 @@ import type { Skill, SkillChain, SkillGroup, SkillGroupId } from '@/types/conten
 
 const rows: Array<[id: string, group: SkillGroupId, en: string, noteEn: string, noteFa: string, fa?: string]> = [
   ['csharp', 'core', 'C#', 'Primary language', 'زبان اصلی'],
-  ['dotnet', 'core', '.NET', 'Runtime & base libraries', 'بستر اجرا و کتابخانه‌های پایه'],
+  ['dotnet', 'core', '.NET', 'Runtime & base libraries', 'محیط اجرا و کتابخانه‌های پایه'],
   ['aspnet', 'core', 'ASP.NET Core', 'Web API, MVC, Razor Pages', 'Web API، MVC، Razor Pages'],
   ['sqlserver', 'core', 'SQL Server', 'Schema design, indexing, tuning', 'طراحی جدول‌ها، ایندکس و بهینه‌سازی'],
   ['tsql', 'core', 'T-SQL & LINQ', 'Procedures, views, window functions', 'پروسیجر، ویو، توابع پنجره‌ای'],
 
   ['rest', 'backend', 'REST APIs', 'Middleware, validation, versioning', 'میدل‌ویر، اعتبارسنجی، نسخه‌بندی'],
   ['efcore', 'backend', 'EF Core', 'ORM and bulk operations', 'ORM و عملیات انبوه'],
-  ['dapper', 'backend', 'Dapper', 'Hand-written SQL, ADO.NET', 'کوئری دست‌نویس و ADO.NET'],
-  ['signalr', 'backend', 'SignalR', 'Real-time features', 'ارتباط لحظه‌ای با کاربر'],
-  ['jobs', 'backend', 'Hangfire & Quartz', 'Background and scheduled jobs', 'کارهای پس‌زمینه و زمان‌دار'],
+  ['dapper', 'backend', 'Dapper', 'Hand-written SQL, ADO.NET', 'کوئری‌نویسی مستقیم و ADO.NET'],
+  ['signalr', 'backend', 'SignalR', 'Real-time features', 'ارتباط بلادرنگ'],
+  ['jobs', 'backend', 'Hangfire & Quartz', 'Background and scheduled jobs', 'وظایف پس‌زمینه و زمان‌بندی‌شده'],
 
   ['clean', 'systems', 'Clean Architecture', 'Layered design, SOLID, DI', 'معماری لایه‌ای، SOLID، DI', 'معماری تمیز'],
   ['patterns', 'systems', 'Repository / UoW', 'Data access patterns', 'الگوهای دسترسی به داده'],
@@ -22,9 +22,9 @@ const rows: Array<[id: string, group: SkillGroupId, en: string, noteEn: string, 
 
   ['iis', 'devops', 'IIS & Windows Server', 'Deployment and maintenance', 'استقرار و نگهداری'],
   ['azure', 'devops', 'Azure DevOps', 'Boards, Repos, Pipelines', 'Boards، Repos، Pipelines'],
-  ['git', 'devops', 'Git', 'Version control and review', 'مدیریت نسخه و بازبینی کد'],
+  ['git', 'devops', 'Git', 'Version control and review', 'کنترل نسخه و بازبینی کد'],
   ['docker', 'devops', 'Docker Compose', 'Local and deployment setups', 'محیط توسعه و استقرار'],
-  ['serilog', 'devops', 'Serilog', 'Structured logging', 'ثبت منظم رویدادها'],
+  ['serilog', 'devops', 'Serilog', 'Structured logging', 'ثبت ساخت‌یافته رویدادها'],
 ]
 
 export const skills: Localized<Skill[]> = {
@@ -40,10 +40,10 @@ export const skillGroups: Localized<SkillGroup[]> = {
     { id: 'devops', label: 'Tools & DevOps', description: 'Delivery and operations.' },
   ],
   fa: [
-    { id: 'core', label: 'پایه', description: 'زبان، فریم‌ورک و پایگاه داده.' },
-    { id: 'backend', label: 'بک‌اند', description: 'ساخت API و کار با داده.' },
-    { id: 'systems', label: 'معماری', description: 'طراحی، امنیت و کارایی.' },
-    { id: 'devops', label: 'ابزار و DevOps', description: 'از کد تا سرور.' },
+    { id: 'core', label: 'اصلی', description: 'زبان، فریم‌ورک و پایگاه داده' },
+    { id: 'backend', label: 'بک‌اند', description: 'توسعه API و دسترسی به داده' },
+    { id: 'systems', label: 'معماری', description: 'طراحی، امنیت و کارایی' },
+    { id: 'devops', label: 'ابزار و DevOps', description: 'استقرار و نگهداری' },
   ],
 }
 
@@ -67,37 +67,37 @@ const chains: Array<[id: string, en: [string, string], fa: [string, string], edg
   [
     'request',
     ['Request path', 'From language to database: the backbone of what I build.'],
-    ['مسیر اصلی', 'از C# تا SQL Server؛ ستون اصلی بیشتر کارهایم.'],
+    ['مسیر درخواست', 'از C# تا SQL Server، پایه اصلی پروژه‌ها'],
     [['csharp', 'dotnet'], ['dotnet', 'aspnet'], ['aspnet', 'rest'], ['rest', 'sqlserver']],
   ],
   [
     'data',
     ['Data access', 'EF Core and Dapper over a carefully designed SQL Server schema.'],
-    ['کار با داده', 'EF Core و Dapper روی پایگاه داده‌ای که درست طراحی شده.'],
+    ['دسترسی به داده', 'استفاده از EF Core و Dapper روی SQL Server'],
     [['sqlserver', 'tsql'], ['sqlserver', 'efcore'], ['sqlserver', 'dapper']],
   ],
   [
     'realtime',
     ['Real-time & jobs', 'Live updates and work outside the request.'],
-    ['لحظه‌ای و پس‌زمینه', 'خبر دادن فوری به کاربر و سپردن کارهای سنگین به پس‌زمینه.'],
+    ['بلادرنگ و پس‌زمینه', 'ارتباط بلادرنگ و پردازش وظایف در پس‌زمینه'],
     [['aspnet', 'signalr'], ['aspnet', 'jobs']],
   ],
   [
     'architecture',
     ['Architecture', 'Layers and patterns that keep large systems understandable.'],
-    ['معماری', 'لایه‌ها و الگوهایی که نمی‌گذارند پروژه بزرگ به هم بریزد.'],
+    ['معماری', 'لایه‌بندی و الگوها برای نگهداشت‌پذیری پروژه‌های بزرگ'],
     [['aspnet', 'clean'], ['clean', 'patterns'], ['patterns', 'efcore']],
   ],
   [
     'identity',
     ['Security', 'Who is calling and what they may do.'],
-    ['امنیت', 'اینکه کاربر کیست و اجازه چه کاری دارد.'],
+    ['امنیت', 'احراز هویت و کنترل دسترسی'],
     [['aspnet', 'authn'], ['authn', 'authz'], ['authz', 'caching']],
   ],
   [
     'delivery',
     ['Delivery', 'From commit to a running server.'],
-    ['استقرار', 'از کامیت تا اجرا روی سرور.'],
+    ['استقرار', 'از ثبت کد تا اجرا روی سرور'],
     [['git', 'azure'], ['azure', 'iis'], ['docker', 'iis'], ['serilog', 'iis']],
   ],
 ]
