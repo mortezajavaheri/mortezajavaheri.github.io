@@ -1,6 +1,9 @@
 import type { Localized } from '@/i18n/lang'
 import type { Profile } from '@/types/content'
 
+/** The downloadable CV in `public/`. Replace the file to update it. */
+export const RESUME_FILE = 'Morteza-Javaheri-Resume.pdf'
+
 /** Where the email links point. The contact form delivers to the inbox of its access key. */
 export const CONTACT_EMAIL = 'thisisjavaheri@gmail.com'
 

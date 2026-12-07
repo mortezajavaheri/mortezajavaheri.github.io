@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
-import { ArrowDown, ArrowRight, MousePointer2 } from 'lucide-react'
+import { ArrowDown, ArrowRight, Download, MousePointer2 } from 'lucide-react'
+import { RESUME_FILE } from '@/data/profile'
 import { useContent } from '@/i18n'
 import { HeroSystem } from '@/components/system/HeroSystem'
 import { StatusDot } from '@/components/StatusDot'
@@ -103,6 +104,14 @@ export function Hero() {
             >
               {t.hero.explore}
               <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:-scale-x-100" />
+            </a>
+            <a
+              href={`${import.meta.env.BASE_URL}${RESUME_FILE}`}
+              download={RESUME_FILE}
+              className="inline-flex h-11 items-center gap-2 border border-line-strong px-4 text-sm text-fg transition-colors hover:border-accent"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              {t.hero.resume}
             </a>
             <a
               href="#terminal"

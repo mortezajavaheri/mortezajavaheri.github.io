@@ -30,6 +30,7 @@ const en = {
     online: 'Online',
     localTime: 'Local time',
     explore: 'Explore the system',
+    resume: 'Download resume',
     hint: 'Move the mouse to look around · drag to orbit · hover a node',
     scroll: 'Scroll',
     mapLabel: 'Interactive 3D map of the technologies in this system. Use the node buttons to inspect each one.',
@@ -182,7 +183,8 @@ const fa: UiStrings = {
   hero: {
     online: 'آنلاین',
     localTime: 'ساعت محلی',
-    explore: 'مشاهده رزومه',
+    explore: 'آشنایی بیشتر',
+    resume: 'دانلود رزومه (انگلیسی)',
     hint: 'برای چرخاندن بکشید · برای توضیحات، نشانگر را روی هر مورد ببرید',
     scroll: 'ادامه',
     mapLabel: 'نمای سه‌بعدی فناوری‌های مورد استفاده. برای مشاهده توضیحات، هر مورد را انتخاب کنید.',
