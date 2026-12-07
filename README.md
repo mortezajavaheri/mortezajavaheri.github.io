@@ -10,7 +10,7 @@ projects and engineering process like parts of a running system.
 - Three.js · React Three Fiber · Drei (hero scene, lazy-loaded)
 - Framer Motion (all UI animation)
 - Tailwind CSS v4 · Lucide icons
-- IndexedDB (via a tiny wrapper) for local-only visitor state — no backend
+- IndexedDB (via a tiny wrapper) for local-only visitor state — no backend of its own
 
 ## Scripts
 
@@ -28,20 +28,30 @@ image URLs and the canonical link are absolute.
 
 ## Editing content
 
-All content lives in `src/data/` — no component needs to change:
+All content lives in `src/data/`, with English and Persian side by side. Interface labels
+are in `src/i18n/ui.ts`.
 
 | File | What it holds |
 | --- | --- |
-| `profile.ts` | name, roles, headline, bio, location, email, availability |
-| `socials.ts` | GitHub / LinkedIn / Email links (`href: null` renders “not linked yet”) |
-| `skills.ts` | technology map: groups, proficiency (`strong` / `exploring`), relationship chains |
+| `profile.ts` | name, roles, headline, bio, education, contact address |
+| `socials.ts` | GitHub / LinkedIn / Email links |
+| `skills.ts` | technology map: groups and relationship chains |
 | `system.ts` | nodes and links in the hero 3D system |
 | `experience.ts` | roles, rendered as deployed services |
-| `projects.ts` | systems with architecture layers, tech and challenges |
+| `projects.ts` | systems with architecture layers, tech and features |
 | `thinking.ts` | engineering process stages and principles |
 
-Fields marked `TODO(morteza)` are placeholders that are intentionally empty (dates, company,
-links, email). Empty values are hidden in the UI rather than invented.
+## Languages
+
+The nav button switches between English and Persian (right-to-left). The choice is remembered,
+and `?lang=fa` links straight to the Persian version.
+
+## Contact form
+
+The site has no backend, so the form posts to [FormSubmit](https://formsubmit.co), which emails
+the message to `CONTACT_EMAIL` in `src/data/profile.ts`. A new address must be activated once:
+send a message through the form, then click the link FormSubmit emails to that address.
+If delivery fails, the visitor is offered a `mailto:` link instead.
 
 ## Structure
 
@@ -51,6 +61,7 @@ src/
   animations/   motion tokens and primitives (Reveal, Stagger, ScrambleText)
   components/   shared UI (Nav, BootLoader, Terminal, CodePanel, ArchitectureDiagram, …)
   data/         all content
+  i18n/         language store and interface strings
   hooks/        media queries, device tier, IndexedDB state, active section, Konami, …
   lib/          IndexedDB wrapper, terminal commands, C# highlighter, helpers
   sections/     page sections

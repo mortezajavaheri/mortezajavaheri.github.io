@@ -4,8 +4,8 @@
 /* Design tokens                                                       */
 /* ------------------------------------------------------------------ */
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: 'Inter Variable', 'Vazirmatn Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Vazirmatn Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Surfaces: near-black → charcoal */
   --color-ink-950: #060709;
@@ -227,4 +227,20 @@ html[data-inspect] [data-component]::after {
   color: var(--color-ink-950);
   background: var(--color-accent);
   pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Persian                                                             */
+/* ------------------------------------------------------------------ */
+
+/* Letter-spacing pulls apart the joined letters, and the tight display leading clips them. */
+html[lang='fa'] *:not([dir='ltr'], [dir='ltr'] *) {
+  letter-spacing: normal !important;
+}
+html[lang='fa'] :is(h1, h2, h3) {
+  line-height: 1.35;
+}
+/* Monospace spaces are far too wide between Persian words. */
+html[lang='fa'] :is(.font-mono, .label-mono):not([dir='ltr'], [dir='ltr'] *) {
+  font-family: 'Vazirmatn Variable', var(--font-mono);
 }

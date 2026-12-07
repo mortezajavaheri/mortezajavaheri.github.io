@@ -22,7 +22,8 @@ export function ScrambleText({ text, className, durationMs = 650, immediate = fa
   const [output, setOutput] = useState(text)
 
   useEffect(() => {
-    if (reducedMotion || !(immediate || inView)) return
+    // Scrambling would break the joined letterforms of Persian text.
+    if (reducedMotion || !(immediate || inView) || /[\u0600-\u06FF]/.test(text)) return
     const start = performance.now()
     let last = 0
     let raf = 0

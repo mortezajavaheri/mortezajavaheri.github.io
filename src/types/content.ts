@@ -4,9 +4,6 @@
  * `null` means "not provided yet" — the UI hides or softens those fields instead of inventing values.
  */
 
-/** Honest proficiency scale: what I use professionally vs. what I'm actively exploring. */
-export type Proficiency = 'strong' | 'exploring'
-
 export type Accent = 'blue' | 'green' | 'violet' | 'amber'
 
 export interface Profile {
@@ -16,23 +13,18 @@ export interface Profile {
   handle: string
   /** Short roles shown in the hero, in order. */
   roles: string[]
-  /** Full professional title. */
-  title: string
   headline: string
   focus: string
   focusAreas: string[]
   stack: string[]
   interests: string[]
-  location: {
-    country: string
-    timeZone: string
-    utcOffset: string
-  }
+  location: string
+  timeZone: string
+  utcOffset: string
   /** Human description, one paragraph per entry. */
   bio: string[]
-  email: string | null
-  /** e.g. "Open to backend roles" — null hides the line. */
-  availability: string | null
+  email: string
+  education: { degree: string; school: string; period: string }
 }
 
 export type SocialId = 'github' | 'linkedin' | 'email'
@@ -40,13 +32,13 @@ export type SocialId = 'github' | 'linkedin' | 'email'
 export interface SocialLink {
   id: SocialId
   label: string
-  /** Full URL (or mailto:). null = not configured yet; the button renders disabled. */
-  href: string | null
+  /** Full URL or mailto:. */
+  href: string
   /** Display handle such as "@username". */
-  handle: string | null
+  handle: string
 }
 
-export type SkillGroupId = 'core' | 'backend' | 'systems' | 'exploring'
+export type SkillGroupId = 'core' | 'backend' | 'systems' | 'devops'
 
 export interface SkillGroup {
   id: SkillGroupId
@@ -58,7 +50,6 @@ export interface Skill {
   id: string
   label: string
   group: SkillGroupId
-  level: Proficiency
   note: string
 }
 
@@ -76,7 +67,6 @@ export interface SystemNode {
   label: string
   role: string
   description: string
-  level: Proficiency
   accent: Accent
 }
 
@@ -89,20 +79,19 @@ export interface EngineeringProblem {
 
 export interface Experience {
   id: string
-  /** Rendered like a service name, e.g. "svc.backend-engineering". */
+  /** Rendered like a service name, e.g. "svc.erp-backend". */
   serviceName: string
   title: string
-  role: string
+  /** Company or client. */
   domain: string
-  organization: string | null
-  period: { start: string | null; end: string | null }
+  location: string
+  period: string
   status: 'running' | 'archived'
-  kind: 'professional' | 'independent'
   summary: string
   responsibilities: string[]
   technologies: string[]
   systems: string[]
-  problems: EngineeringProblem[]
+  highlights: EngineeringProblem[]
 }
 
 export type LayerKind = 'client' | 'edge' | 'app' | 'domain' | 'infra' | 'data' | 'external' | 'ai'
@@ -114,19 +103,15 @@ export interface ArchitectureLayer {
   kind: LayerKind
 }
 
-/** Where the work happened. null = not specified; the UI omits it. */
-export type ProjectContext = 'professional' | 'personal' | 'r&d'
-
 export interface Project {
   id: string
   name: string
   category: string
-  context: ProjectContext | null
   summary: string
   description: string
   architecture: ArchitectureLayer[]
   technologies: string[]
-  challenges: string[]
+  features: string[]
   links: { repo: string | null; demo: string | null }
 }
 

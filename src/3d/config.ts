@@ -42,6 +42,9 @@ export const motionConfig = {
   /** Data packets: edge traversals per second. */
   packetSpeed: 0.32,
   packetSpeedActive: 0.75,
-  /** How strongly the scene tilts toward the pointer (radians). */
-  pointerTilt: 0.18,
+  /** How far the world turns as the cursor crosses the screen (radians). */
+  pointerYaw: 0.55,
+  pointerPitch: 0.28,
+  /** Camera travel toward the cursor (world units) — this is what creates parallax. */
+  cameraSway: 0.6,
 } as const

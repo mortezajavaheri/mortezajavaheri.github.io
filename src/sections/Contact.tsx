@@ -1,8 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { useContent } from '@/i18n'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Mail, Send } from 'lucide-react'
 import type { SocialId } from '@/types/content'
-import { profile } from '@/data/profile'
+import { CONTACT_EMAIL } from '@/data/profile'
 import { socials } from '@/data/socials'
 import { Section } from '@/components/Section'
 import { SectionHeader } from '@/components/SectionHeader'
@@ -25,21 +26,45 @@ interface Draft {
   message: string
 }
 
-type Response = { status: number; label: string; lines: string[]; tone: 'ok' | 'warn' | 'error' }
+type Response = { status: number; label: string; lines: string[]; tone: 'ok' | 'error'; mailto?: string }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** The site is static, so FormSubmit relays the message to the inbox. */
+const ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`
 
-function validate(d: Draft): string[] {
-  const errors: string[] = []
-  if (!d.name.trim()) errors.push('name: required')
-  if (!EMAIL_RE.test(d.email.trim())) errors.push('email: must be a valid address')
-  if (d.message.trim().length < 10) errors.push('message: at least 10 characters')
-  return errors
+function validate(d: Draft, errors: { name: string; email: string; message: string }): string[] {
+  const found: string[] = []
+  if (!d.name.trim()) found.push(errors.name)
+  if (!EMAIL_RE.test(d.email.trim())) found.push(errors.email)
+  if (d.message.trim().length < 10) found.push(errors.message)
+  return found
+}
+
+async function deliver(d: Draft, subject: string): Promise<boolean> {
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        name: d.name.trim(),
+        email: d.email.trim(),
+        message: d.message.trim(),
+        _subject: subject,
+        _template: 'table',
+      }),
+      signal: AbortSignal.timeout(15_000),
+    })
+    // FormSubmit answers 200 with success: "false" for rejected or not-yet-activated forms.
+    const data = (await res.json()) as { success?: string | boolean }
+    return res.ok && String(data.success) === 'true'
+  } catch {
+    return false
+  }
 }
 
 function Routes() {
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul dir="ltr" className="divide-y divide-line border-y border-line">
       {socials.map((s) => {
         const Icon = icons[s.id]
         const content = (
@@ -47,37 +72,25 @@ function Routes() {
             <span className="w-11 font-mono text-[11px] text-ok">GET</span>
             <span className="flex-1">
               <span className="block font-mono text-[12px] text-fg-dim">/{s.id}</span>
-              <span className={cn('mt-0.5 flex items-center gap-2.5 text-[17px] font-medium', s.href ? 'text-fg' : 'text-fg-dim')}>
+              <span className="mt-0.5 flex items-center gap-2.5 text-[17px] font-medium text-fg">
                 <Icon className="size-4" />
                 {s.label}
               </span>
             </span>
-            <span className="font-mono text-[11px] text-fg-dim">
-              {s.href ? (
-                <ArrowUpRight className="size-4 text-fg-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
-              ) : (
-                'not linked yet'
-              )}
-            </span>
+            <ArrowUpRight className="size-4 text-fg-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
           </>
         )
         return (
           <li key={s.id}>
-            {s.href ? (
-              <a
-                href={s.href}
-                target={s.id === 'email' ? undefined : '_blank'}
-                rel="noreferrer"
-                className="group flex items-center gap-4 py-4 transition-colors hover:bg-ink-900/60"
-                aria-label={`${s.label}${s.handle ? ` (${s.handle})` : ''}`}
-              >
-                {content}
-              </a>
-            ) : (
-              <span className="flex cursor-not-allowed items-center gap-4 py-4" aria-disabled="true" title="Link not configured yet">
-                {content}
-              </span>
-            )}
+            <a
+              href={s.href}
+              target={s.id === 'email' ? undefined : '_blank'}
+              rel="noreferrer"
+              className="group flex items-center gap-4 py-4 transition-colors hover:bg-ink-900/60"
+              aria-label={`${s.label} (${s.handle})`}
+            >
+              {content}
+            </a>
           </li>
         )
       })}
@@ -104,48 +117,60 @@ const inputClass =
 function RequestPanel() {
   const [draft, setDraft] = useIdbState<Draft>(storageKeys.contactDraft, { name: '', email: '', message: '' })
   const [response, setResponse] = useState<Response | null>(null)
+  const [sending, setSending] = useState(false)
+  const { rtl, t } = useContent()
+  // An empty field has no text to detect a direction from, so its placeholder follows the page.
+  const dirFor = (value: string) => (value ? 'auto' : rtl ? 'rtl' : 'ltr')
 
   const update = (key: keyof Draft) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [key]: e.target.value }))
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const errors = validate(draft)
+    if (sending) return
+    // Honeypot: people never see this field, naive bots fill it.
+    if (new FormData(e.currentTarget).get('_honey')) return
+    const errors = validate(draft, t.contact.errors)
     if (errors.length) {
       setResponse({ status: 422, label: 'Unprocessable Entity', lines: errors, tone: 'error' })
       return
     }
-    if (!profile.email) {
+    setSending(true)
+    setResponse(null)
+    const subject = `${t.contact.subject} ${draft.name.trim()}`
+    const ok = await deliver(draft, subject)
+    setSending(false)
+    if (ok) {
+      setDraft({ name: '', email: '', message: '' })
+      setResponse({ status: 200, label: 'OK', lines: [t.contact.sent], tone: 'ok' })
+    } else {
+      const body = `${draft.message.trim()}\n\n— ${draft.name.trim()} <${draft.email.trim()}>`
       setResponse({
-        status: 503,
-        label: 'Service Unavailable',
-        lines: ['The contact address isn’t configured yet.', 'Your draft is saved in this browser — please try a link on the left.'],
-        tone: 'warn',
+        status: 502,
+        label: 'Bad Gateway',
+        lines: [t.contact.failed],
+        tone: 'error',
+        mailto: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
       })
-      return
     }
-    const subject = encodeURIComponent(`Hello from ${draft.name.trim()}`)
-    const body = encodeURIComponent(`${draft.message.trim()}\n\n— ${draft.name.trim()} <${draft.email.trim()}>`)
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
-    setResponse({ status: 202, label: 'Accepted', lines: ['Your email app should open with the message ready to send.'], tone: 'ok' })
   }
 
-  const statusTone = { ok: 'bg-ok', warn: 'bg-warn', error: 'bg-[#f47b7b]' }
+  const statusTone = { ok: 'bg-ok', error: 'bg-[#f47b7b]' }
 
   return (
     <form onSubmit={submit} noValidate className="border border-line-strong bg-ink-900/80" aria-describedby="contact-help">
-      <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 font-mono text-[12px] sm:px-5">
+      <div dir="ltr" className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 font-mono text-[12px] sm:px-5">
         <span className="bg-accent/15 px-2 py-0.5 font-semibold text-accent-strong">POST</span>
         <span className="text-fg">/contact</span>
         <span className="ml-auto text-fg-dim">application/json</span>
       </div>
 
-      <div className="space-y-4 px-4 py-5 font-mono text-[12.5px] sm:px-5">
+      <div dir="ltr" className="space-y-4 px-4 py-5 font-mono text-[12.5px] sm:px-5">
         <p className="tok-punc">{'{'}</p>
         <div className="space-y-4 pl-3 sm:pl-5">
-          <Field name="name" label="Your name">
-            <input id="contact-name" name="name" autoComplete="name" value={draft.name} onChange={update('name')} placeholder="Ada Lovelace" className={inputClass} />
+          <Field name="name" label={t.contact.nameLabel}>
+            <input id="contact-name" name="name" dir={dirFor(draft.name)} autoComplete="name" value={draft.name} onChange={update('name')} placeholder={t.contact.namePlaceholder} className={inputClass} />
           </Field>
-          <Field name="email" label="Your email">
+          <Field name="email" label={t.contact.emailLabel}>
             <input
               id="contact-email"
               name="email"
@@ -157,31 +182,34 @@ function RequestPanel() {
               className={inputClass}
             />
           </Field>
-          <Field name="message" label="Message">
+          <Field name="message" label={t.contact.messageLabel}>
             <textarea
+              dir={dirFor(draft.message)}
               id="contact-message"
               name="message"
               rows={4}
               value={draft.message}
               onChange={update('message')}
-              placeholder="What are you building?"
+              placeholder={t.contact.messagePlaceholder}
               className={cn(inputClass, 'resize-none leading-relaxed')}
             />
           </Field>
         </div>
         <p className="tok-punc">{'}'}</p>
+        <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       </div>
 
       <div className="flex flex-col gap-3 border-t border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p id="contact-help" className="text-[12.5px] text-fg-dim">
-          Opens your email app — nothing is stored on a server. Drafts stay in your browser.
+          {t.contact.help}
         </p>
         <button
           type="submit"
-          className="group inline-flex h-10 shrink-0 items-center justify-center gap-2 bg-fg px-4 text-sm font-medium text-ink-950 transition-colors hover:bg-white"
+          disabled={sending}
+          className="group inline-flex h-10 shrink-0 items-center justify-center gap-2 bg-fg px-4 text-sm font-medium text-ink-950 transition-colors hover:bg-white disabled:opacity-60"
         >
-          Send message
-          <Send className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+          {sending ? t.contact.sending : t.contact.send}
+          <Send className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 rtl:-scale-x-100" />
         </button>
       </div>
 
@@ -197,7 +225,7 @@ function RequestPanel() {
             role="status"
           >
             <div className="px-4 py-4 font-mono text-[12px] sm:px-5">
-              <p className="flex items-center gap-2.5">
+              <p dir="ltr" className="flex items-center gap-2.5">
                 <span className={cn('size-1.5 rounded-full', statusTone[response.tone])} aria-hidden="true" />
                 <span className="text-fg">
                   {response.status} {response.label}
@@ -208,6 +236,11 @@ function RequestPanel() {
                   <li key={l}>{l}</li>
                 ))}
               </ul>
+              {response.mailto && (
+                <a href={response.mailto} className="mt-2 inline-block text-accent underline underline-offset-4">
+                  {t.contact.mailto}
+                </a>
+              )}
             </div>
           </motion.div>
         )}
@@ -217,6 +250,7 @@ function RequestPanel() {
 }
 
 export function Contact() {
+  const { t } = useContent()
   return (
     <Section id="contact" component="Contact" labelledBy="contact-title" className="pb-16 sm:pb-20">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
@@ -224,13 +258,13 @@ export function Contact() {
           <SectionHeader
             id="contact-title"
             index="07"
-            eyebrow="Contact · open endpoint"
+            eyebrow={t.contact.eyebrow}
             title={
               <>
-                Let’s build something <span className="text-fg-dim">that holds up.</span>
+                {t.contact.title} <span className="text-fg-dim">{t.contact.titleDim}</span>
               </>
             }
-            description="Backend roles, .NET projects, or a system that needs untangling — send a request."
+            description={t.contact.description}
           />
           <Reveal delay={0.1} className="mt-12">
             <Routes />

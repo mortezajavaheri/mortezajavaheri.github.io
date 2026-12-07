@@ -10,7 +10,7 @@ interface SystemFallbackProps {
   pinnedId: string | null
   onHover: (id: string | null) => void
   onSelect: (id: string | null) => void
-  align: 'center' | 'right'
+  align: 'center' | 'left' | 'right'
 }
 
 const VIEW = 600
@@ -35,6 +35,7 @@ export function SystemFallback({ nodes, edges, activeId, pinnedId, onHover, onSe
       className={cn(
         'absolute inset-0 flex items-center justify-center',
         align === 'right' && 'lg:justify-end lg:pr-[4vw]',
+        align === 'left' && 'lg:justify-start lg:pl-[4vw]',
       )}
     >
       <div className="relative aspect-square w-[min(92vw,560px)] lg:w-[min(46vw,620px)]">
@@ -96,7 +97,7 @@ export function SystemFallback({ nodes, edges, activeId, pinnedId, onHover, onSe
                   active ? 'text-fg' : 'text-fg-muted hover:text-fg',
                 )}
               >
-                <span className={cn('size-2 rotate-45', node.level === 'strong' ? 'bg-accent' : 'bg-ai')} aria-hidden="true" />
+                <span className={cn('size-2 rotate-45', node.accent === 'violet' ? 'bg-ai' : 'bg-accent')} aria-hidden="true" />
                 {node.label}
               </button>
               {active && (

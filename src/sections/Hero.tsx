@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { ArrowDown, ArrowRight, MousePointer2 } from 'lucide-react'
-import { profile } from '@/data/profile'
+import { useContent } from '@/i18n'
 import { HeroSystem } from '@/components/system/HeroSystem'
 import { StatusDot } from '@/components/StatusDot'
 import { useBooted } from '@/hooks/useBoot'
@@ -21,7 +21,8 @@ export function Hero() {
   const booted = useBooted()
   const isDesktop = useIsDesktop()
   const { reducedMotion } = usePreferences()
-  const time = useClock(profile.location.timeZone)
+  const { profile, rtl, t } = useContent()
+  const time = useClock(profile.timeZone)
 
   const intro = (delay: number) => ({
     initial: { opacity: 0, y: reducedMotion ? 0 : 22 },
@@ -40,7 +41,7 @@ export function Hero() {
 
       {/* 3D system: top band on mobile, full-bleed behind the copy on desktop. */}
       <div className="absolute inset-x-0 top-12 h-[46svh] lg:inset-0 lg:h-auto">
-        <HeroSystem align={isDesktop ? 'right' : 'center'} />
+        <HeroSystem align={!isDesktop ? 'center' : rtl ? 'left' : 'right'} />
       </div>
 
       {/* Legibility gradients — kept narrow so the scene stays visible. */}
@@ -49,7 +50,7 @@ export function Hero() {
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 hidden w-[45%] bg-gradient-to-r from-ink-950/80 to-transparent lg:block"
+        className="pointer-events-none absolute inset-y-0 start-0 hidden w-[45%] bg-gradient-to-r rtl:bg-gradient-to-l from-ink-950/80 to-transparent lg:block"
         aria-hidden="true"
       />
 
@@ -57,14 +58,14 @@ export function Hero() {
         <div className="max-w-[40rem]">
           <motion.p {...intro(0.05)} className="label-mono flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="flex items-center gap-2 text-fg-muted">
-              <StatusDot /> Online
+              <StatusDot /> {t.hero.online}
             </span>
             <span aria-hidden="true">/</span>
-            <span>{profile.location.country}</span>
+            <span>{profile.location}</span>
             <span aria-hidden="true">/</span>
             <span>
-              <span className="sr-only">Local time </span>
-              <time className="tabular-nums text-fg-muted">{time}</time> {profile.location.utcOffset}
+              <span className="sr-only">{t.hero.localTime} </span>
+              <time className="tabular-nums text-fg-muted">{time}</time> <bdi dir="ltr">{profile.utcOffset}</bdi>
             </span>
           </motion.p>
 
@@ -100,21 +101,21 @@ export function Hero() {
               href="#about"
               className="group inline-flex h-11 items-center gap-2 bg-fg px-4 text-sm sm:px-5 font-medium text-ink-950 transition-colors hover:bg-white"
             >
-              Explore the system
-              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+              {t.hero.explore}
+              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:-scale-x-100" />
             </a>
             <a
               href="#terminal"
               className="inline-flex h-11 items-center gap-2 border border-line-strong px-4 font-mono text-[13px] text-fg-muted transition-colors hover:border-fg-dim hover:text-fg"
             >
-              <span className="text-accent">$</span> open terminal
+              <span className="text-accent">$</span> {t.chrome.openTerminal}
             </a>
           </motion.div>
 
           {isDesktop && (
             <motion.p {...intro(0.6)} className="label-mono mt-10 flex items-center gap-2 text-[10px]">
               <MousePointer2 className="size-3" aria-hidden="true" />
-              Hover or tab through the nodes · drag to rotate
+              {t.hero.hint}
             </motion.p>
           )}
         </div>
@@ -128,7 +129,7 @@ export function Hero() {
         className="relative z-10 border-t border-line bg-ink-950/60 backdrop-blur-sm"
       >
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8">
-          <dl className="scrollbar-none flex h-10 items-center gap-6 overflow-x-auto font-mono text-[11px]">
+          <dl dir="ltr" className="scrollbar-none flex h-10 items-center gap-6 overflow-x-auto font-mono text-[11px]">
             {telemetry.map((t) => (
               <div key={t.key} className="flex shrink-0 items-center gap-2">
                 <dt className="text-fg-dim">{t.key}</dt>
@@ -137,7 +138,7 @@ export function Hero() {
             ))}
           </dl>
           <a href="#about" className="label-mono hidden shrink-0 items-center gap-2 hover:text-fg-muted sm:flex">
-            Scroll <ArrowDown className="size-3" aria-hidden="true" />
+            {t.hero.scroll} <ArrowDown className="size-3" aria-hidden="true" />
           </a>
         </div>
       </motion.div>

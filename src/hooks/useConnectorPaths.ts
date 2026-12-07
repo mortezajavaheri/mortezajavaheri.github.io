@@ -39,7 +39,7 @@ function boxWithin(el: HTMLElement, root: HTMLElement): Box | null {
  * Measures registered DOM anchors inside `container` and returns SVG paths
  * connecting them — so diagram lines follow the real layout at every breakpoint.
  */
-export function useConnectorPaths(container: RefObject<HTMLElement | null>, edges: ReadonlyArray<readonly [string, string]>) {
+export function useConnectorPaths(container: RefObject<HTMLElement | null>, edges: ReadonlyArray<readonly [string, string]>, rtl = false) {
   const anchors = useRef(new Map<string, HTMLElement>())
   const [paths, setPaths] = useState<ConnectorPath[]>([])
 
@@ -67,14 +67,15 @@ export function useConnectorPaths(container: RefObject<HTMLElement | null>, edge
         if (!a || !b) continue
         const ay = a.top + a.height / 2
         const by = b.top + b.height / 2
-        const sameColumn = Math.abs(a.left - b.left) < 40
+        const sameColumn = Math.abs(rtl ? a.right - b.right : a.left - b.left) < 40
         let d: string
         if (sameColumn) {
-          // Loop out to the left of the column.
-          const x1 = a.left - GAP
-          const x2 = b.left - GAP
+          // Loop out on the leading side of the column (left, or right in RTL).
+          const x1 = rtl ? a.right + GAP : a.left - GAP
+          const x2 = rtl ? b.right + GAP : b.left - GAP
           const bulge = Math.min(64, 18 + Math.abs(by - ay) * 0.12)
-          d = `M${x1},${ay} C${x1 - bulge},${ay} ${x2 - bulge},${by} ${x2},${by}`
+          const out = rtl ? bulge : -bulge
+          d = `M${x1},${ay} C${x1 + out},${ay} ${x2 + out},${by} ${x2},${by}`
         } else {
           const rightward = b.left > a.left
           const x1 = (rightward ? a.right : a.left) + (rightward ? GAP : -GAP)
@@ -92,7 +93,7 @@ export function useConnectorPaths(container: RefObject<HTMLElement | null>, edge
     observer.observe(root)
     document.fonts?.ready.then(measure)
     return () => observer.disconnect()
-  }, [container, edges])
+  }, [container, edges, rtl])
 
   return { paths, register }
 }

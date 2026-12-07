@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useContent } from '@/i18n'
 import { Nav } from '@/components/Nav'
 import { Footer } from '@/components/Footer'
 import { BootLoader } from '@/components/BootLoader'
@@ -17,20 +18,21 @@ import { Contact } from '@/sections/Contact'
 export default function App() {
   const { reducedMotion, inspect, setInspect, notify } = usePreferences()
   const [booted, setBooted] = useState(false)
+  const { t } = useContent()
   const onBooted = useCallback(() => setBooted(true), [])
 
   useKonami(() => {
     setInspect(!inspect)
-    notify(inspect ? 'Inspect mode off.' : 'Inspect mode on — component boundaries visible.')
+    notify(inspect ? t.toast.inspectOff : t.toast.inspectOn)
   })
 
   return (
     <BootContext.Provider value={booted}>
       <a
         href="#main"
-        className="fixed left-4 top-4 z-[80] -translate-y-20 bg-fg px-3 py-2 text-sm font-medium text-ink-950 focus:translate-y-0"
+        className="fixed start-4 top-4 z-[80] -translate-y-20 bg-fg px-3 py-2 text-sm font-medium text-ink-950 focus:translate-y-0"
       >
-        Skip to content
+        {t.skip}
       </a>
       <BootLoader onDone={onBooted} reducedMotion={reducedMotion} />
       <Nav />

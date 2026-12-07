@@ -16,7 +16,7 @@ export function CodePanel({ filename, code, language = 'C#', className }: CodePa
   const lines = useMemo(() => highlightCSharp(code), [code])
 
   return (
-    <figure className={cn('overflow-hidden border border-line bg-ink-900/70', className)}>
+    <figure dir="ltr" className={cn('overflow-hidden border border-line bg-ink-900/70', className)}>
       <figcaption className="flex h-9 items-center justify-between border-b border-line pr-3 font-mono text-[11px]">
         <span className="flex h-full items-center gap-2 border-r border-line bg-ink-850 px-3 text-fg">
           <span className="size-1.5 bg-accent" aria-hidden="true" />

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { useInView } from 'framer-motion'
-import { systemEdges, systemNodes } from '@/data/system'
+import { systemEdges } from '@/data/system'
+import { useContent } from '@/i18n'
 import { useDeviceTier } from '@/hooks/useDeviceTier'
 import { usePreferences } from '@/hooks/usePreferences'
 import { hasWebGL } from '@/lib/webgl'
@@ -10,7 +11,8 @@ import { SystemFallback } from './SystemFallback'
 const SystemScene = lazy(() => import('@/3d/SystemScene'))
 
 /** Owns hover / pin state for the hero system and picks 3D vs. 2D rendering. */
-export function HeroSystem({ align }: { align: 'center' | 'right' }) {
+export function HeroSystem({ align }: { align: 'center' | 'left' | 'right' }) {
+  const { systemNodes, t } = useContent()
   const { effects, reducedMotion } = usePreferences()
   const tier = useDeviceTier()
   const ref = useRef<HTMLDivElement>(null)
@@ -36,7 +38,9 @@ export function HeroSystem({ align }: { align: 'center' | 'right' }) {
     <div
       ref={ref}
       role="group"
-      aria-label="Interactive map of the technologies in this system. Use the node buttons to inspect each one."
+      aria-label={t.hero.mapLabel}
+      // Node positions are computed from the left edge, so the map itself stays left-to-right.
+      dir="ltr"
       className="absolute inset-0"
     >
       {webgl && effects === 'full' ? (

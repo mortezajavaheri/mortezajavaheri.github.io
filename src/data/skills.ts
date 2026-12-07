@@ -1,124 +1,113 @@
-import type { Skill, SkillChain, SkillGroup } from '@/types/content'
+import type { Localized } from '@/i18n/lang'
+import type { Skill, SkillChain, SkillGroup, SkillGroupId } from '@/types/content'
 
-export const skillGroups: SkillGroup[] = [
-  { id: 'core', label: 'Core', description: 'Language, runtime and data — daily tools.' },
-  { id: 'backend', label: 'Backend', description: 'Libraries and patterns used in production code.' },
-  { id: 'systems', label: 'Systems', description: 'Cross-cutting concerns in business software.' },
-  { id: 'exploring', label: 'Exploring', description: 'Experienced with, actively going deeper.' },
+const rows: Array<[id: string, group: SkillGroupId, en: string, noteEn: string, noteFa: string, fa?: string]> = [
+  ['csharp', 'core', 'C#', 'Primary language', 'زبان اصلی'],
+  ['dotnet', 'core', '.NET', 'Runtime & base libraries', 'بستر اجرا و کتابخانه‌های پایه'],
+  ['aspnet', 'core', 'ASP.NET Core', 'Web API, MVC, Razor Pages', 'Web API، MVC، Razor Pages'],
+  ['sqlserver', 'core', 'SQL Server', 'Schema design, indexing, tuning', 'طراحی جدول‌ها، ایندکس و بهینه‌سازی'],
+  ['tsql', 'core', 'T-SQL & LINQ', 'Procedures, views, window functions', 'پروسیجر، ویو، توابع پنجره‌ای'],
+
+  ['rest', 'backend', 'REST APIs', 'Middleware, validation, versioning', 'میدل‌ویر، اعتبارسنجی، نسخه‌بندی'],
+  ['efcore', 'backend', 'EF Core', 'ORM and bulk operations', 'ORM و عملیات انبوه'],
+  ['dapper', 'backend', 'Dapper', 'Hand-written SQL, ADO.NET', 'کوئری دست‌نویس و ADO.NET'],
+  ['signalr', 'backend', 'SignalR', 'Real-time features', 'ارتباط لحظه‌ای با کاربر'],
+  ['jobs', 'backend', 'Hangfire & Quartz', 'Background and scheduled jobs', 'کارهای پس‌زمینه و زمان‌دار'],
+
+  ['clean', 'systems', 'Clean Architecture', 'Layered design, SOLID, DI', 'معماری لایه‌ای، SOLID، DI', 'معماری تمیز'],
+  ['patterns', 'systems', 'Repository / UoW', 'Data access patterns', 'الگوهای دسترسی به داده'],
+  ['authn', 'systems', 'Authentication', 'JWT, refresh tokens, cookies', 'JWT، رفرش توکن و کوکی', 'احراز هویت'],
+  ['authz', 'systems', 'Authorization', 'Claims, policies, permissions', 'بر پایه Claim، Policy و مجوز', 'مدیریت دسترسی'],
+  ['caching', 'systems', 'Redis & caching', 'IMemoryCache, async, thread safety', 'IMemoryCache، async، Thread Safety', 'Redis و کش'],
+
+  ['iis', 'devops', 'IIS & Windows Server', 'Deployment and maintenance', 'استقرار و نگهداری'],
+  ['azure', 'devops', 'Azure DevOps', 'Boards, Repos, Pipelines', 'Boards، Repos، Pipelines'],
+  ['git', 'devops', 'Git', 'Version control and review', 'مدیریت نسخه و بازبینی کد'],
+  ['docker', 'devops', 'Docker Compose', 'Local and deployment setups', 'محیط توسعه و استقرار'],
+  ['serilog', 'devops', 'Serilog', 'Structured logging', 'ثبت منظم رویدادها'],
 ]
 
-export const skills: Skill[] = [
-  // CORE
-  { id: 'csharp', label: 'C#', group: 'core', level: 'strong', note: 'Primary language' },
-  { id: 'dotnet', label: '.NET', group: 'core', level: 'strong', note: 'Runtime & base libraries' },
-  { id: 'aspnet', label: 'ASP.NET Core', group: 'core', level: 'strong', note: 'Primary backend framework' },
-  { id: 'webapi', label: 'Web API', group: 'core', level: 'strong', note: 'HTTP APIs, MVC, filters, middleware' },
-  { id: 'sqlserver', label: 'SQL Server', group: 'core', level: 'strong', note: 'Schema design, queries, indexing' },
+export const skills: Localized<Skill[]> = {
+  en: rows.map(([id, group, label, note]) => ({ id, group, label, note })),
+  fa: rows.map(([id, group, label, , note, fa]) => ({ id, group, label: fa ?? label, note })),
+}
 
-  // BACKEND
-  { id: 'dapper', label: 'Dapper', group: 'backend', level: 'strong', note: 'Hand-written SQL where it matters' },
-  { id: 'efcore', label: 'EF Core', group: 'backend', level: 'strong', note: 'ORM for domain-heavy modules' },
-  { id: 'signalr', label: 'SignalR', group: 'backend', level: 'strong', note: 'Real-time push to clients' },
-  { id: 'hangfire', label: 'Hangfire', group: 'backend', level: 'strong', note: 'Scheduled & background jobs' },
-  { id: 'rest', label: 'REST APIs', group: 'backend', level: 'strong', note: 'Resource design, versioning, contracts' },
+export const skillGroups: Localized<SkillGroup[]> = {
+  en: [
+    { id: 'core', label: 'Core', description: 'Language, framework and database.' },
+    { id: 'backend', label: 'Backend', description: 'APIs, data access and processing.' },
+    { id: 'systems', label: 'Architecture', description: 'Design, security and performance.' },
+    { id: 'devops', label: 'Tools & DevOps', description: 'Delivery and operations.' },
+  ],
+  fa: [
+    { id: 'core', label: 'پایه', description: 'زبان، فریم‌ورک و پایگاه داده.' },
+    { id: 'backend', label: 'بک‌اند', description: 'ساخت API و کار با داده.' },
+    { id: 'systems', label: 'معماری', description: 'طراحی، امنیت و کارایی.' },
+    { id: 'devops', label: 'ابزار و DevOps', description: 'از کد تا سرور.' },
+  ],
+}
 
-  // SYSTEMS
-  { id: 'authn', label: 'Authentication', group: 'systems', level: 'strong', note: 'JWT, token lifecycles' },
-  { id: 'authz', label: 'Authorization', group: 'systems', level: 'strong', note: 'Claims & policy-based access' },
-  { id: 'tenancy', label: 'Multi-tenancy', group: 'systems', level: 'strong', note: 'Tenant isolation & resolution' },
-  { id: 'jobs', label: 'Background processing', group: 'systems', level: 'strong', note: 'Work off the request path' },
-  { id: 'realtime', label: 'Real-time systems', group: 'systems', level: 'strong', note: 'Live updates, presence, events' },
-
-  // EXPLORING
-  { id: 'docker', label: 'Docker', group: 'exploring', level: 'exploring', note: 'Containerised local & deploy setups' },
-  { id: 'grpc', label: 'gRPC', group: 'exploring', level: 'exploring', note: 'Contract-first service calls' },
-  { id: 'microservices', label: 'Microservices', group: 'exploring', level: 'exploring', note: 'Boundaries, trade-offs, when not to' },
-  { id: 'ai', label: 'AI integrations', group: 'exploring', level: 'exploring', note: 'LLMs inside real business flows' },
-  { id: 'mcp', label: 'MCP', group: 'exploring', level: 'exploring', note: 'Model Context Protocol servers & tools' },
-  { id: 'testing', label: 'Testing', group: 'exploring', level: 'exploring', note: 'Unit & integration test strategy' },
+/** Also on the resume, but not drawn on the map. */
+export const supportingTools = [
+  'MongoDB',
+  'AutoMapper',
+  'FluentValidation',
+  'Swagger / OpenAPI',
+  'Scalar',
+  'Postman',
+  'Stimulsoft',
+  'FastReport',
+  'QuestPDF',
+  'Payment gateways',
+  'SMS / OTP',
 ]
 
-/** Also used, but not drawn on the map. */
-export const supportingTools: string[] = ['MVC', 'JWT', 'Claims', 'FastReport', 'QuestPDF', 'IronPDF', 'System design']
-
-/** Relationships between technologies — how they combine into working systems. */
-export const skillChains: SkillChain[] = [
-  {
-    id: 'request',
-    label: 'Request path',
-    description: 'From language to response: the backbone of everything I build.',
-    edges: [
-      ['csharp', 'dotnet'],
-      ['dotnet', 'aspnet'],
-      ['aspnet', 'webapi'],
-      ['webapi', 'sqlserver'],
-    ],
-  },
-  {
-    id: 'data',
-    label: 'Data access',
-    description: 'Dapper for control over SQL, EF Core where the domain model earns it.',
-    edges: [
-      ['webapi', 'dapper'],
-      ['webapi', 'efcore'],
-      ['dapper', 'sqlserver'],
-      ['efcore', 'sqlserver'],
-    ],
-  },
-  {
-    id: 'realtime',
-    label: 'Real-time',
-    description: 'Server push for state that changes while users are looking at it.',
-    edges: [
-      ['aspnet', 'signalr'],
-      ['signalr', 'realtime'],
-    ],
-  },
-  {
-    id: 'jobs',
-    label: 'Background work',
-    description: 'Reports, imports and notifications run outside the request.',
-    edges: [
-      ['aspnet', 'hangfire'],
-      ['hangfire', 'jobs'],
-    ],
-  },
-  {
-    id: 'identity',
-    label: 'Identity & tenancy',
-    description: 'Who is calling, what they may do, and whose data they can see.',
-    edges: [
-      ['aspnet', 'authn'],
-      ['authn', 'authz'],
-      ['authz', 'tenancy'],
-    ],
-  },
-  {
-    id: 'api',
-    label: 'API design',
-    description: 'Contracts first: resources, status codes, versioning.',
-    edges: [
-      ['webapi', 'rest'],
-      ['rest', 'grpc'],
-    ],
-  },
-  {
-    id: 'ai',
-    label: 'AI systems',
-    description: 'Models as components — behind APIs, with tools exposed over MCP.',
-    edges: [
-      ['aspnet', 'ai'],
-      ['ai', 'mcp'],
-    ],
-  },
-  {
-    id: 'distributed',
-    label: 'Distributed',
-    description: 'Splitting systems only when the boundaries are real.',
-    edges: [
-      ['grpc', 'microservices'],
-      ['docker', 'microservices'],
-      ['testing', 'microservices'],
-    ],
-  },
+type Edges = SkillChain['edges']
+const chains: Array<[id: string, en: [string, string], fa: [string, string], edges: Edges]> = [
+  [
+    'request',
+    ['Request path', 'From language to database: the backbone of what I build.'],
+    ['مسیر اصلی', 'از C# تا SQL Server؛ ستون اصلی بیشتر کارهایم.'],
+    [['csharp', 'dotnet'], ['dotnet', 'aspnet'], ['aspnet', 'rest'], ['rest', 'sqlserver']],
+  ],
+  [
+    'data',
+    ['Data access', 'EF Core and Dapper over a carefully designed SQL Server schema.'],
+    ['کار با داده', 'EF Core و Dapper روی پایگاه داده‌ای که درست طراحی شده.'],
+    [['sqlserver', 'tsql'], ['sqlserver', 'efcore'], ['sqlserver', 'dapper']],
+  ],
+  [
+    'realtime',
+    ['Real-time & jobs', 'Live updates and work outside the request.'],
+    ['لحظه‌ای و پس‌زمینه', 'خبر دادن فوری به کاربر و سپردن کارهای سنگین به پس‌زمینه.'],
+    [['aspnet', 'signalr'], ['aspnet', 'jobs']],
+  ],
+  [
+    'architecture',
+    ['Architecture', 'Layers and patterns that keep large systems understandable.'],
+    ['معماری', 'لایه‌ها و الگوهایی که نمی‌گذارند پروژه بزرگ به هم بریزد.'],
+    [['aspnet', 'clean'], ['clean', 'patterns'], ['patterns', 'efcore']],
+  ],
+  [
+    'identity',
+    ['Security', 'Who is calling and what they may do.'],
+    ['امنیت', 'اینکه کاربر کیست و اجازه چه کاری دارد.'],
+    [['aspnet', 'authn'], ['authn', 'authz'], ['authz', 'caching']],
+  ],
+  [
+    'delivery',
+    ['Delivery', 'From commit to a running server.'],
+    ['استقرار', 'از کامیت تا اجرا روی سرور.'],
+    [['git', 'azure'], ['azure', 'iis'], ['docker', 'iis'], ['serilog', 'iis']],
+  ],
 ]
+
+const chainsFor = (pick: 1 | 2): SkillChain[] =>
+  chains.map((chain) => {
+    const [label, description] = chain[pick]
+    return { id: chain[0], label, description, edges: chain[3] }
+  })
+
+export const skillChains: Localized<SkillChain[]> = { en: chainsFor(1), fa: chainsFor(2) }
+
+export const skillEdges: Edges = chains.flatMap((chain) => chain[3])

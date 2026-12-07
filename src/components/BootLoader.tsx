@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ease } from '@/animations/tokens'
+import { useContent } from '@/i18n'
 
-const STEPS = ['INITIALIZING SYSTEM', 'LOADING .NET CORE', 'LOADING ARCHITECTURE', 'LOADING PROJECTS', 'SYSTEM READY'] as const
+const STEP_COUNT = 5
 const STEP_MS = 190
 const BAR_CELLS = 18
 const SESSION_KEY = 'mj.booted'
@@ -24,6 +25,8 @@ function alreadyBooted() {
 export function BootLoader({ onDone, reducedMotion }: { onDone: () => void; reducedMotion: boolean }) {
   const [skip] = useState(() => alreadyBooted() || reducedMotion)
   const [step, setStep] = useState(0)
+  const { t } = useContent()
+  const steps = t.boot.steps
   const [visible, setVisible] = useState(!skip)
 
   useEffect(() => {
@@ -44,8 +47,8 @@ export function BootLoader({ onDone, reducedMotion }: { onDone: () => void; redu
       onDone()
     }
 
-    const ticker = window.setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), STEP_MS)
-    const minTime = new Promise((r) => setTimeout(r, STEP_MS * (STEPS.length - 1) + 160))
+    const ticker = window.setInterval(() => setStep((s) => Math.min(s + 1, STEP_COUNT - 1)), STEP_MS)
+    const minTime = new Promise((r) => setTimeout(r, STEP_MS * (STEP_COUNT - 1) + 160))
     const fonts = document.fonts?.ready ?? Promise.resolve()
     Promise.all([minTime, fonts]).then(finish)
     const hardStop = window.setTimeout(finish, MAX_WAIT_MS)
@@ -61,7 +64,7 @@ export function BootLoader({ onDone, reducedMotion }: { onDone: () => void; redu
     }
   }, [skip, onDone])
 
-  const progress = (step + 1) / STEPS.length
+  const progress = (step + 1) / STEP_COUNT
   const filled = Math.round(progress * BAR_CELLS)
 
   return (
@@ -73,7 +76,7 @@ export function BootLoader({ onDone, reducedMotion }: { onDone: () => void; redu
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.5, ease: ease.out } }}
           role="status"
-          aria-label="Loading"
+          aria-label={t.boot.loading}
         >
           <motion.div
             className="w-[min(88vw,420px)] font-mono text-[12px] leading-6 text-fg-muted"
@@ -89,14 +92,14 @@ export function BootLoader({ onDone, reducedMotion }: { onDone: () => void; redu
               ))}
             </div>
             <ul className="mt-4 space-y-0.5">
-              {STEPS.slice(0, step + 1).map((s, i) => (
-                <li key={s} className={i === STEPS.length - 1 ? 'text-ok' : i === step ? 'text-fg' : undefined}>
-                  <span className="text-fg-dim">{i === step && i !== STEPS.length - 1 ? '›' : '✓'}</span> {s}
-                  {i === step && i !== STEPS.length - 1 && <span className="animate-blink">_</span>}
+              {steps.slice(0, step + 1).map((s, i) => (
+                <li key={s} className={i === STEP_COUNT - 1 ? 'text-ok' : i === step ? 'text-fg' : undefined}>
+                  <span className="text-fg-dim">{i === step && i !== STEP_COUNT - 1 ? '›' : '✓'}</span> {s}
+                  {i === step && i !== STEP_COUNT - 1 && <span className="animate-blink">_</span>}
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[10px] tracking-[0.14em] text-fg-dim">PRESS ANY KEY TO SKIP</p>
+            <p className="mt-6 text-[10px] tracking-[0.14em] text-fg-dim">{t.boot.skip}</p>
           </motion.div>
         </motion.div>
       )}

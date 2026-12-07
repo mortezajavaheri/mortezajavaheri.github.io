@@ -1,156 +1,226 @@
-import type { Project } from '@/types/content'
+import type { Localized } from '@/i18n/lang'
+import type { ArchitectureLayer, LayerKind, Project } from '@/types/content'
 
-/**
- * Systems I work on, described by architecture rather than screenshots.
- * Names are descriptive working titles — replace them with real project names,
- * and fill `links` / `context` when you're ready to make them public.
- * No metrics, users or clients are listed on purpose.
- */
-export const projects: Project[] = [
-  {
-    id: 'erp',
-    name: 'ERP Platform',
-    category: 'Business Systems',
-    context: 'professional',
-    summary: 'Backend for business software: modules, documents, permissions and reports.',
-    description:
-      'The backend side of ERP / business software — modules that business users rely on every day, where correctness of data, permissions and generated documents matters more than anything else.',
-    architecture: [
-      { id: 'client', label: 'Client', detail: 'Web clients consuming the API', kind: 'client' },
-      { id: 'api', label: 'API', detail: 'ASP.NET Core Web API · JWT · versioned endpoints', kind: 'edge' },
-      { id: 'app', label: 'Application', detail: 'Use cases, validation, authorization policies', kind: 'app' },
-      { id: 'domain', label: 'Domain', detail: 'Business entities, rules and invariants', kind: 'domain' },
-      { id: 'infra', label: 'Infrastructure', detail: 'Dapper / EF Core · Hangfire · FastReport / QuestPDF', kind: 'infra' },
-      { id: 'db', label: 'SQL Server', detail: 'Relational store, tenant-scoped data', kind: 'data' },
-    ],
-    technologies: ['C#', 'ASP.NET Core', 'Web API', 'Dapper', 'EF Core', 'SQL Server', 'Hangfire', 'SignalR', 'FastReport', 'QuestPDF'],
-    challenges: [
-      'Claims-based permissions that reflect real organisational roles',
-      'Report and document generation without blocking API requests',
-      'Tenant isolation enforced in the data layer, not by convention',
-      'Picking Dapper vs. EF Core per use case',
-    ],
-    links: { repo: null, demo: null },
-  },
-  {
-    id: 'tasks',
-    name: 'Task Management System',
-    category: 'Workflow',
-    context: null, // TODO(morteza): 'professional' | 'personal' | 'r&d'
-    summary: 'Tasks, assignments and state transitions with live updates for teams.',
-    description:
-      'A system for tracking work across teams: tasks move through explicit states, assignments are permission-checked, and everyone looking at a board sees changes as they happen.',
-    architecture: [
-      { id: 'client', label: 'Client', detail: 'Boards, lists, task detail', kind: 'client' },
-      { id: 'api', label: 'API', detail: 'ASP.NET Core · REST endpoints', kind: 'edge' },
-      { id: 'app', label: 'Application', detail: 'Commands & queries, policies per project', kind: 'app' },
-      { id: 'domain', label: 'Domain', detail: 'Task state machine, assignments', kind: 'domain' },
-      { id: 'rt', label: 'Real-time', detail: 'SignalR hub · group per board', kind: 'infra' },
-      { id: 'db', label: 'SQL Server', detail: 'Tasks, history, audit trail', kind: 'data' },
-    ],
-    technologies: ['C#', 'ASP.NET Core', 'EF Core', 'SignalR', 'Hangfire', 'SQL Server'],
-    challenges: [
-      'Modelling task lifecycle as explicit, testable state transitions',
-      'Broadcasting changes only to users allowed to see them',
-      'Scheduled reminders and due-date jobs',
-      'Concurrent edits on the same task',
-    ],
-    links: { repo: null, demo: null },
-  },
-  {
-    id: 'ai-worker',
-    name: 'AI Worker Runtime',
-    category: 'AI Systems',
-    context: 'r&d',
-    summary: 'Background workers that let LLMs act through well-defined tools.',
-    description:
-      'A runtime for AI workers / agents: jobs are triggered by APIs or schedules, a model plans steps, and every action goes through typed, permission-checked tools — so the non-deterministic part stays inside a deterministic shell.',
-    architecture: [
-      { id: 'trigger', label: 'Trigger', detail: 'API call · schedule · queue', kind: 'client' },
-      { id: 'host', label: 'Worker host', detail: '.NET hosted service · job orchestration', kind: 'app' },
-      { id: 'agent', label: 'Agent loop', detail: 'LLM calls, tool selection, validation', kind: 'ai' },
-      { id: 'tools', label: 'Tools', detail: 'MCP servers · internal APIs', kind: 'external' },
-      { id: 'store', label: 'Run store', detail: 'SQL Server · run logs & results', kind: 'data' },
-    ],
-    technologies: ['C#', '.NET', 'ASP.NET Core', 'AI integrations', 'MCP', 'Hangfire', 'SQL Server'],
-    challenges: [
-      'Validating model output before it touches real data',
-      'Retries and idempotency for multi-step runs',
-      'Observability: being able to replay why a run did what it did',
-      'Least-privilege tool access',
-    ],
-    links: { repo: null, demo: null },
-  },
-  {
-    id: 'clinic',
-    name: 'Clinic Scheduling System',
-    category: 'Healthcare',
-    context: null, // TODO(morteza)
-    summary: 'Appointments, practitioner availability and conflict-free booking.',
-    description:
-      'Scheduling for clinics: practitioner availability, slot generation and booking rules, with reminders handled in the background and access to sensitive information kept tight.',
-    architecture: [
-      { id: 'client', label: 'Client', detail: 'Reception & booking screens', kind: 'client' },
-      { id: 'api', label: 'API', detail: 'ASP.NET Core Web API', kind: 'edge' },
-      { id: 'engine', label: 'Scheduling', detail: 'Availability, slots, conflict rules', kind: 'app' },
-      { id: 'domain', label: 'Domain', detail: 'Practitioners, appointments, visits', kind: 'domain' },
-      { id: 'jobs', label: 'Jobs', detail: 'Hangfire reminders & cleanup', kind: 'infra' },
-      { id: 'db', label: 'SQL Server', detail: 'Schedules & appointment history', kind: 'data' },
-    ],
-    technologies: ['C#', 'ASP.NET Core', 'EF Core', 'Dapper', 'Hangfire', 'SQL Server'],
-    challenges: [
-      'Preventing double-booking under concurrent requests',
-      'Working hours, breaks and time-zone-correct slots',
-      'Role-based access to patient-related data',
-      'Reminder delivery as background jobs',
-    ],
-    links: { repo: null, demo: null },
-  },
-  {
-    id: 'realtime-hub',
-    name: 'Real-time Notification Hub',
-    category: 'Real-time',
-    context: null, // TODO(morteza)
-    summary: 'Authenticated, tenant-aware push from backend events to connected clients.',
-    description:
-      'A real-time layer on top of business systems: domain events become messages, and SignalR delivers them to exactly the users and tenants who should receive them.',
-    architecture: [
-      { id: 'events', label: 'Domain events', detail: 'Raised by application services', kind: 'app' },
-      { id: 'api', label: 'API', detail: 'ASP.NET Core · JWT', kind: 'edge' },
-      { id: 'hub', label: 'SignalR hub', detail: 'Groups per tenant / user', kind: 'infra' },
-      { id: 'conn', label: 'Connections', detail: 'Auth on connect, reconnect handling', kind: 'infra' },
-      { id: 'clients', label: 'Clients', detail: 'Dashboards, notifications', kind: 'client' },
-    ],
-    technologies: ['C#', 'ASP.NET Core', 'SignalR', 'JWT', 'SQL Server'],
-    challenges: [
-      'Authenticating long-lived connections with JWT',
-      'Tenant and user group membership',
-      'What happens to messages while a client is reconnecting',
-      'Keeping hub code thin and testable',
-    ],
-    links: { repo: null, demo: null },
-  },
-  {
-    id: 'dev-tooling',
-    name: 'MCP & Developer Tooling',
-    category: 'Developer Tooling',
-    context: 'r&d',
-    summary: 'MCP servers and tools that expose backend capabilities to AI assistants.',
-    description:
-      'Tooling that connects AI assistants to real systems through the Model Context Protocol — databases, internal APIs and codebases exposed as typed tools with sensible defaults.',
-    architecture: [
-      { id: 'client', label: 'AI client', detail: 'IDE / assistant', kind: 'ai' },
-      { id: 'protocol', label: 'MCP', detail: 'JSON-RPC over stdio / HTTP', kind: 'edge' },
-      { id: 'server', label: 'MCP server', detail: '.NET host · tool & resource definitions', kind: 'app' },
-      { id: 'adapters', label: 'Adapters', detail: 'Database, APIs, file system', kind: 'infra' },
-      { id: 'targets', label: 'Systems', detail: 'SQL Server · internal services', kind: 'data' },
-    ],
-    technologies: ['C#', '.NET', 'MCP', 'AI integrations', 'SQL Server', 'Testing'],
-    challenges: [
-      'Tool schemas a model can use correctly on the first try',
-      'Read-only by default, explicit opt-in for writes',
-      'Testing tools without a model in the loop',
-    ],
-    links: { repo: null, demo: null },
-  },
-]
+const layer = (id: string, kind: LayerKind, label: string, detail: string): ArchitectureLayer => ({ id, kind, label, detail })
+const site = (host: string) => ({ repo: null, demo: `https://${host}` })
+const noLinks = { repo: null, demo: null }
+
+const tech = {
+  erp: ['C#', 'ASP.NET Core', 'SQL Server', 'Layered Architecture', 'IIS'],
+  release: ['C#', '.NET', 'Windows Service', 'MSI', 'SQL Server', 'Git'],
+  bonyad: ['C#', 'ASP.NET Core', 'RESTful APIs', 'SQL Server', 'SignalR', 'React (client)'],
+  nitc: ['C#', 'ASP.NET Core', 'Razor', 'SQL Server'],
+  looptell: ['C#', 'ASP.NET Core', 'Razor', 'Payment gateways'],
+  oxin: ['C#', 'ASP.NET Core', 'Razor'],
+}
+
+export const projects: Localized<Project[]> = {
+  en: [
+    {
+      id: 'erp',
+      name: 'Enterprise ERP',
+      category: 'Business Systems',
+      summary: 'ERP built from scratch and taken to production.',
+      description:
+        'An ERP covering Finance, Accounting, Inventory, Treasury, Sales and Payroll: 12+ modules, approximately 700 tables, used by approximately 120–150 client companies. I work on it as part of the core team.',
+      architecture: [
+        layer('client', 'client', 'Web UI', 'Business users across client companies'),
+        layer('app', 'app', 'Application', 'Backend functionality and business workflows'),
+        layer('domain', 'domain', 'Modules', '12+ modules: finance, inventory, sales, payroll …'),
+        layer('db', 'data', 'SQL Server', 'Large schema, approx. 700 tables'),
+        layer('host', 'infra', 'IIS', 'Deployment and maintenance'),
+      ],
+      technologies: tech.erp,
+      features: ['Complex business workflows', 'Database design in a large schema', 'Architecture decisions and technical planning', 'Deployment and maintenance on IIS'],
+      links: noLinks,
+    },
+    {
+      id: 'release',
+      name: 'Release & Deployment Platform',
+      category: 'Deployment Automation',
+      summary: 'Replaced manual per-client updates.',
+      description:
+        'My own initiative, approved by the CEO: a central support panel and an agent on every client server that replaced manual updates. The 8-person support team uses it for all internet-connected clients.',
+      architecture: [
+        layer('panel', 'client', 'Support panel', 'Central panel used by the support team'),
+        layer('releases', 'app', 'Releases', 'Numbered releases, Git-versioned schema snapshots'),
+        layer('agent', 'edge', 'Agent', 'Polling Windows Service (MSI) on each client server'),
+        layer('safety', 'infra', 'Update run', 'Maintenance page, backup, transaction, rollback'),
+        layer('db', 'data', 'Client database', 'SQL Server on the client side'),
+      ],
+      technologies: tech.release,
+      features: ['PR-style review of schema changes', 'Automatic pre-update backups', 'Transactional schema changes with rollback', 'Maintenance page during deployment'],
+      links: noLinks,
+    },
+    {
+      id: 'bonyad',
+      name: 'Bonyad Mostazafan Welfare',
+      category: 'Welfare Services',
+      summary: 'Backend of a welfare services platform.',
+      description:
+        'I owned backend development: requirements analysis, SQL Server database design, business logic and the RESTful APIs consumed by a React front end built by another developer.',
+      architecture: [
+        layer('client', 'client', 'React client', 'Built by another developer'),
+        layer('api', 'edge', 'REST API', 'ASP.NET Core'),
+        layer('auth', 'app', 'Access control', 'Users, roles, permissions per center'),
+        layer('domain', 'domain', 'Modules', 'Accommodation, appointments, insurance …'),
+        layer('rt', 'infra', 'Real-time', 'SignalR'),
+        layer('db', 'data', 'SQL Server', 'Data isolated per organizational center'),
+      ],
+      technologies: tech.bonyad,
+      features: ['Accommodation, reservations and appointments', 'Insurance, vehicle services and credit purchases', 'Surveys', 'Role-based access with per-center data isolation'],
+      links: site('my.bonyadmostazafan.ir'),
+    },
+    {
+      id: 'nitc',
+      name: 'NITC Staff Welfare',
+      category: 'Booking',
+      summary: 'National Iranian Tanker Company staff welfare system.',
+      description: 'I took part in requirements analysis, designed the database, developed the backend and built the Razor UI.',
+      architecture: [
+        layer('client', 'client', 'Razor UI', 'Staff-facing screens'),
+        layer('app', 'app', 'ASP.NET Core', 'Booking and meal reservation'),
+        layer('rules', 'domain', 'Booking rules', 'Limits by grade, user, count and residence'),
+        layer('db', 'data', 'SQL Server', 'Reservations and staff data'),
+      ],
+      technologies: tech.nitc,
+      features: ['Accommodation booking', 'Reservation limits by employee grade and user', 'Limits by booking count and residence', 'Staff meal reservation'],
+      links: site('welfare.frpms.com'),
+    },
+    {
+      id: 'looptell',
+      name: 'LoopTell E-commerce',
+      category: 'E-commerce',
+      summary: 'Kaj Abi / LoopTell store and admin panel.',
+      description: 'Developed backend and Razor front-end features, including the admin panel, as part of the Kara team.',
+      architecture: [
+        layer('client', 'client', 'Store & admin', 'Razor front end'),
+        layer('app', 'app', 'ASP.NET Core', 'Orders and pro-forma invoices'),
+        layer('domain', 'domain', 'Commerce rules', 'Pricing, variants, discounts, loyalty'),
+        layer('pay', 'external', 'Payments', 'Online and offline'),
+      ],
+      technologies: tech.looptell,
+      features: ['Retail and wholesale pricing', 'Product variants', 'Pro-forma invoices', 'Loyalty club and discounts'],
+      links: site('looptell.com'),
+    },
+    {
+      id: 'oxin',
+      name: 'Oxin Physiotherapy',
+      category: 'Healthcare',
+      summary: 'Clinic website with online booking.',
+      description: 'Rebuilt the clinic website with ASP.NET Core and Razor, covering both backend and front end.',
+      architecture: [
+        layer('client', 'client', 'Website', 'Razor front end'),
+        layer('app', 'app', 'ASP.NET Core', 'Booking and surveys'),
+        layer('domain', 'domain', 'Appointments', 'Therapists, bookings, history'),
+      ],
+      technologies: tech.oxin,
+      features: ['Online appointment booking', 'Therapist selection', 'Booking history', 'Patient surveys'],
+      links: site('oxinphysio.com'),
+    },
+  ],
+  fa: [
+    {
+      id: 'erp',
+      name: 'ERP سازمانی',
+      category: 'نرم‌افزار سازمانی',
+      summary: 'ERP که از صفر ساخته شده و در حال استفاده است.',
+      description:
+        'مالی، حسابداری، انبار، خزانه‌داری، فروش و حقوق و دستمزد را یکجا مدیریت می‌کند. بیش از ۱۲ ماژول و حدود ۷۰۰ جدول دارد و حدود ۱۲۰ تا ۱۵۰ شرکت از آن استفاده می‌کنند. من عضو تیم اصلی آن هستم.',
+      architecture: [
+        layer('client', 'client', 'رابط وب', 'کارکنان شرکت‌های مشتری'),
+        layer('app', 'app', 'لایه برنامه', 'منطق بک‌اند و گردش کارها'),
+        layer('domain', 'domain', 'ماژول‌ها', 'مالی، انبار، فروش، حقوق و …'),
+        layer('db', 'data', 'SQL Server', 'حدود ۷۰۰ جدول'),
+        layer('host', 'infra', 'IIS', 'استقرار و نگهداری'),
+      ],
+      technologies: tech.erp,
+      features: ['گردش کارهای پیچیده', 'طراحی داده در پایگاهی بزرگ', 'تصمیم‌گیری درباره معماری', 'استقرار و نگهداری روی IIS'],
+      links: noLinks,
+    },
+    {
+      id: 'release',
+      name: 'سامانه انتشار و به‌روزرسانی',
+      category: 'خودکارسازی استقرار',
+      summary: 'جایگزین به‌روزرسانی دستی مشتریان.',
+      description:
+        'قبلاً نرم‌افزار هر مشتری باید دستی به‌روز می‌شد. پیشنهاد دادم این کار خودکار شود و با تأیید مدیرعامل آن را ساختم. امروز تیم هشت‌نفره پشتیبانی برای همه مشتریانِ متصل به اینترنت از آن استفاده می‌کند.',
+      architecture: [
+        layer('panel', 'client', 'پنل پشتیبانی', 'مدیریت مرکزی همه مشتریان'),
+        layer('releases', 'app', 'نسخه‌ها', 'انتشار شماره‌دار و ساختار پایگاه داده در Git'),
+        layer('agent', 'edge', 'سرویس مشتری', 'سرویس ویندوزی که منتظر نسخه تازه می‌ماند'),
+        layer('safety', 'infra', 'به‌روزرسانی', 'پشتیبان‌گیری، اعمال تغییرات، بازگشت در صورت خطا'),
+        layer('db', 'data', 'پایگاه داده مشتری', 'SQL Server روی سرور مشتری'),
+      ],
+      technologies: tech.release,
+      features: ['بازبینی تغییرات پیش از انتشار', 'پشتیبان‌گیری خودکار', 'برگشت تغییرات در صورت خطا', 'نمایش صفحه «در حال به‌روزرسانی»'],
+      links: noLinks,
+    },
+    {
+      id: 'bonyad',
+      name: 'رفاهی بنیاد مستضعفان',
+      category: 'خدمات رفاهی',
+      summary: 'بک‌اند سامانه خدمات رفاهی.',
+      description:
+        'بک‌اند این سامانه با من بود: تحلیل نیازها، طراحی پایگاه داده، منطق برنامه و APIهایی که رابط کاربری React (کار همکارم) از آن‌ها استفاده می‌کند.',
+      architecture: [
+        layer('client', 'client', 'رابط React', 'ساخته همکارم'),
+        layer('api', 'edge', 'REST API', 'ASP.NET Core'),
+        layer('auth', 'app', 'دسترسی‌ها', 'کاربر، نقش و مجوز در هر مرکز'),
+        layer('domain', 'domain', 'ماژول‌ها', 'اقامت، نوبت‌دهی، بیمه و …'),
+        layer('rt', 'infra', 'به‌روزرسانی لحظه‌ای', 'SignalR'),
+        layer('db', 'data', 'SQL Server', 'اطلاعات هر مرکز جدا از بقیه'),
+      ],
+      technologies: tech.bonyad,
+      features: ['رزرو اقامتگاه و نوبت‌دهی', 'بیمه، خدمات خودرو و خرید اعتباری', 'نظرسنجی', 'دسترسی نقش‌محور و تفکیک اطلاعات مراکز'],
+      links: site('my.bonyadmostazafan.ir'),
+    },
+    {
+      id: 'nitc',
+      name: 'رفاهی شرکت ملی نفتکش',
+      category: 'سامانه رزرو',
+      summary: 'سامانه رفاهی کارکنان شرکت ملی نفتکش ایران.',
+      description: 'کارکنان از این سامانه اقامتگاه و غذا رزرو می‌کنند. در تحلیل نیازها نقش داشتم، پایگاه داده را طراحی کردم و بک‌اند و صفحات آن را ساختم.',
+      architecture: [
+        layer('client', 'client', 'صفحات Razor', 'پنل کارکنان'),
+        layer('app', 'app', 'ASP.NET Core', 'رزرو اقامت و غذا'),
+        layer('rules', 'domain', 'قوانین رزرو', 'سقف بر اساس رده، فرد، تعداد و محل اقامت'),
+        layer('db', 'data', 'SQL Server', 'رزروها و اطلاعات کارکنان'),
+      ],
+      technologies: tech.nitc,
+      features: ['رزرو اقامتگاه', 'سقف رزرو بر اساس رده شغلی و فرد', 'محدودیت تعداد و محل اقامت', 'رزرو غذا'],
+      links: site('welfare.frpms.com'),
+    },
+    {
+      id: 'looptell',
+      name: 'فروشگاه LoopTell',
+      category: 'فروشگاه اینترنتی',
+      summary: 'فروشگاه کاج آبی و پنل مدیریت آن.',
+      description: 'همراه تیم کارا، امکانات فروشگاه و پنل مدیریت را در بک‌اند و صفحات Razor توسعه دادم.',
+      architecture: [
+        layer('client', 'client', 'فروشگاه و پنل', 'صفحات Razor'),
+        layer('app', 'app', 'ASP.NET Core', 'سفارش و پیش‌فاکتور'),
+        layer('domain', 'domain', 'قوانین فروش', 'قیمت، تنوع، تخفیف و امتیاز مشتری'),
+        layer('pay', 'external', 'پرداخت', 'آنلاین و آفلاین'),
+      ],
+      technologies: tech.looptell,
+      features: ['قیمت خرده و عمده', 'تنوع کالا', 'پیش‌فاکتور', 'باشگاه مشتریان و تخفیف'],
+      links: site('looptell.com'),
+    },
+    {
+      id: 'oxin',
+      name: 'فیزیوتراپی اکسین',
+      category: 'سلامت و درمان',
+      summary: 'سایت کلینیک با نوبت‌گیری آنلاین.',
+      description: 'سایت کلینیک را با ASP.NET Core و Razor از نو ساختم تا مراجعان بتوانند خودشان آنلاین نوبت بگیرند.',
+      architecture: [
+        layer('client', 'client', 'وب‌سایت', 'صفحات Razor'),
+        layer('app', 'app', 'ASP.NET Core', 'نوبت‌دهی و نظرسنجی'),
+        layer('domain', 'domain', 'نوبت‌ها', 'درمانگرها، رزرو و سابقه'),
+      ],
+      technologies: tech.oxin,
+      features: ['نوبت‌گیری آنلاین', 'انتخاب درمانگر', 'سابقه نوبت‌ها', 'نظرسنجی از مراجعان'],
+      links: site('oxinphysio.com'),
+    },
+  ],
+}

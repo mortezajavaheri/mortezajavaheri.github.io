@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, SquareTerminal, X } from 'lucide-react'
-import { navItems, sectionIds } from '@/data/navigation'
-import { profile } from '@/data/profile'
+import { navIds, sectionIds } from '@/data/navigation'
+import { setLang, useContent } from '@/i18n'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { useScrolled } from '@/hooks/useScrolled'
 import { cn } from '@/lib/cn'
@@ -11,16 +11,17 @@ import { duration, ease, stagger } from '@/animations/tokens'
 import { StatusDot } from './StatusDot'
 
 function Logo() {
+  const { profile, t } = useContent()
   return (
-    <a href="#system" className="group flex items-center gap-2.5" aria-label={`${profile.name} — back to top`}>
+    <a href="#system" className="group flex items-center gap-2.5" aria-label={`${profile.name} — ${t.chrome.backToTop}`}>
       <span className="relative grid size-7 place-items-center border border-line-strong bg-ink-900 font-mono text-[11px] font-semibold text-fg transition-colors group-hover:border-accent">
         mj
         <span className="absolute -right-px -top-px size-1.5 bg-accent" aria-hidden="true" />
       </span>
-      <span className="hidden font-mono text-[12px] tracking-tight text-fg-muted sm:inline">
-        {profile.firstName.toLowerCase()}
+      <span dir="ltr" className="hidden font-mono text-[12px] tracking-tight text-fg-muted sm:inline">
+        morteza
         <span className="text-fg-dim">.</span>
-        {profile.lastName.toLowerCase()}
+        javaheri
       </span>
     </a>
   )
@@ -28,6 +29,7 @@ function Logo() {
 
 function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => void; active: string }) {
   const firstLink = useRef<HTMLAnchorElement>(null)
+  const { t } = useContent()
 
   useEffect(() => {
     if (!open) return
@@ -49,7 +51,7 @@ function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => v
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
-          aria-label="Site navigation"
+          aria-label={t.chrome.siteNav}
           className="fixed inset-0 z-40 flex flex-col bg-ink-950/[0.98] px-5 pb-8 pt-20 backdrop-blur-sm lg:hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -61,9 +63,9 @@ function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => v
             animate="visible"
             variants={{ visible: { transition: { staggerChildren: stagger.tight, delayChildren: 0.05 } } }}
           >
-            {navItems.map((item, i) => (
+            {navIds.map((id, i) => (
               <motion.li
-                key={item.id}
+                key={id}
                 variants={{
                   hidden: { opacity: 0, x: -16 },
                   visible: { opacity: 1, x: 0, transition: { duration: duration.base, ease: ease.out } },
@@ -71,26 +73,26 @@ function MobileMenu({ open, onClose, active }: { open: boolean; onClose: () => v
               >
                 <a
                   ref={i === 0 ? firstLink : undefined}
-                  href={`#${item.id}`}
+                  href={`#${id}`}
                   onClick={onClose}
-                  aria-current={active === item.id ? 'true' : undefined}
+                  aria-current={active === id ? 'true' : undefined}
                   className="flex items-baseline gap-4 border-b border-line py-3.5"
                 >
                   <span className="font-mono text-[11px] text-fg-dim">{pad2(i + 1)}</span>
-                  <span className={cn('text-3xl font-semibold tracking-[-0.03em]', active === item.id ? 'text-fg' : 'text-fg-muted')}>
-                    {item.label}
+                  <span className={cn('text-3xl font-semibold tracking-[-0.03em]', active === id ? 'text-fg' : 'text-fg-muted')}>
+                    {t.nav[id]}
                   </span>
-                  {active === item.id && <span className="ml-auto size-1.5 self-center bg-accent" aria-hidden="true" />}
+                  {active === id && <span className="ms-auto size-1.5 self-center bg-accent" aria-hidden="true" />}
                 </a>
               </motion.li>
             ))}
           </motion.ul>
           <div className="label-mono flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <StatusDot /> System online
+              <StatusDot /> {t.chrome.online}
             </span>
             <a href="#terminal" onClick={onClose} className="text-fg-muted">
-              $ open terminal
+              $ {t.chrome.openTerminal}
             </a>
           </div>
         </motion.div>
@@ -104,13 +106,14 @@ export function Nav() {
   const scrolled = useScrolled(40)
   const active = useActiveSection(sectionIds)
   const [open, setOpen] = useState(false)
+  const { lang, t } = useContent()
   const close = useCallback(() => setOpen(false), [])
 
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 px-3 sm:px-4" data-component="Nav">
         <nav
-          aria-label="Primary"
+          aria-label={t.chrome.primary}
           className={cn(
             'mx-auto flex items-center justify-between gap-6 border px-3 transition-[max-width,margin,height,background-color,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-4',
             scrolled
@@ -121,12 +124,12 @@ export function Nav() {
           <Logo />
 
           <ul className="hidden items-center gap-1 lg:flex">
-            {navItems.map((item) => {
-              const isActive = active === item.id
+            {navIds.map((id) => {
+              const isActive = active === id
               return (
-                <li key={item.id}>
+                <li key={id}>
                   <a
-                    href={`#${item.id}`}
+                    href={`#${id}`}
                     aria-current={isActive ? 'true' : undefined}
                     className={cn(
                       'relative block px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-200',
@@ -141,7 +144,7 @@ export function Nav() {
                         aria-hidden="true"
                       />
                     )}
-                    {item.label}
+                    {t.nav[id]}
                   </a>
                 </li>
               )
@@ -149,15 +152,25 @@ export function Nav() {
           </ul>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="label-mono hidden items-center gap-2 text-[10px] sm:flex">
+            <span className="label-mono hidden items-center gap-2 text-[10px] xl:flex">
               <StatusDot />
-              <span className="text-fg-muted">System online</span>
+              <span className="text-fg-muted">{t.chrome.online}</span>
             </span>
+            <button
+              type="button"
+              lang={lang === 'en' ? 'fa' : 'en'}
+              onClick={() => setLang(lang === 'en' ? 'fa' : 'en')}
+              aria-label={t.switchLabel}
+              title={t.switchLabel}
+              className="grid size-9 place-items-center border border-line font-mono text-[12px] font-semibold text-fg-muted transition-colors hover:border-accent hover:text-fg lg:size-8"
+            >
+              {t.switchTo}
+            </button>
             <a
               href="#terminal"
               className="hidden size-8 place-items-center border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg lg:grid"
-              aria-label="Open the interactive terminal"
-              title="Terminal"
+              aria-label={t.chrome.terminalLabel}
+              title={t.chrome.terminalLabel}
             >
               <SquareTerminal className="size-4" strokeWidth={1.5} />
             </a>
@@ -166,7 +179,7 @@ export function Nav() {
               className="grid size-9 place-items-center border border-line text-fg lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
-              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-label={open ? t.chrome.closeMenu : t.chrome.openMenu}
               onClick={() => setOpen((o) => !o)}
             >
               {open ? <X className="size-4" /> : <Menu className="size-4" />}

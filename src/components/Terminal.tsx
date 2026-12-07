@@ -4,6 +4,7 @@ import { idb, storageKeys } from '@/lib/idb'
 import { useIdbState } from '@/hooks/useIdbState'
 import { usePreferences } from '@/hooks/usePreferences'
 import { cn } from '@/lib/cn'
+import { useContent } from '@/i18n'
 
 interface Entry extends OutputLine {
   id: number
@@ -31,15 +32,15 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 let nextId = 0
 const entry = (line: OutputLine, input = false): Entry => ({ ...line, id: nextId++, input })
 
-const welcome: Entry[] = [
-  entry({ text: 'MJ system shell — interactive, local, no backend.', tone: 'fg' }),
-  entry({ text: "Type 'help' or pick a command above. ↑/↓ history · Tab completes.", tone: 'dim' }),
-]
-
 /** A small but real shell: parsing, history (IndexedDB), completion, and animated output. */
 export function Terminal() {
   const { reducedMotion, notify } = usePreferences()
-  const [entries, setEntries] = useState<Entry[]>(welcome)
+  const content = useContent()
+  const { t } = content
+  const [entries, setEntries] = useState<Entry[]>(() => [
+    entry({ text: t.terminal.welcome, tone: 'fg' }),
+    entry({ text: t.terminal.welcomeHint, tone: 'dim' }),
+  ])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [history, setHistory] = useIdbState<string[]>(storageKeys.terminalHistory, [])
@@ -71,7 +72,7 @@ export function Terminal() {
 
       const nextHistory = command ? [...history, command].slice(-HISTORY_LIMIT) : history
       if (command) setHistory(nextHistory)
-      const result = runCommand(command, { history: nextHistory })
+      const result = runCommand(command, { history: nextHistory, content })
 
       if (result.effect?.type === 'clear') {
         setEntries([])
@@ -89,11 +90,11 @@ export function Terminal() {
         document.getElementById(result.effect.target)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
       } else if (result.effect?.type === 'hired') {
         void idb.set(storageKeys.hired, true)
-        notify('Permission granted — recruiter mode unlocked.')
+        notify(t.terminal.hired)
       }
       if (alive.current) setBusy(false)
     },
-    [history, setHistory, reducedMotion, notify],
+    [history, setHistory, reducedMotion, notify, content, t],
   )
 
   /** Quick-run: type the command visibly, then run it. */
@@ -134,7 +135,7 @@ export function Terminal() {
   }
 
   return (
-    <div className="overflow-hidden border border-line-strong bg-ink-900 transition-colors focus-within:border-accent/50 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)]">
+    <div dir="ltr" className="overflow-hidden border border-line-strong bg-ink-900 transition-colors focus-within:border-accent/50 shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)]">
       {/* Window chrome */}
       <div className="flex h-10 items-center justify-between border-b border-line px-4">
         <div className="flex gap-1.5" aria-hidden="true">
@@ -147,7 +148,7 @@ export function Terminal() {
       </div>
 
       {/* Quick commands */}
-      <div className="scrollbar-none flex gap-1.5 overflow-x-auto border-b border-line bg-ink-850 px-3 py-2.5" role="group" aria-label="Run a command">
+      <div className="scrollbar-none flex gap-1.5 overflow-x-auto border-b border-line bg-ink-850 px-3 py-2.5" role="group" aria-label={t.terminal.run}>
         {quickCommands.map((c) => (
           <button
             key={c}
@@ -170,7 +171,7 @@ export function Terminal() {
         }}
         role="log"
         aria-live="polite"
-        aria-label="Terminal output"
+        aria-label={t.terminal.output}
       >
         {entries.map((e) =>
           e.input ? (
@@ -180,14 +181,14 @@ export function Terminal() {
               <span className="text-fg">{e.text}</span>
             </p>
           ) : (
-            <p key={e.id} className={cn('min-h-[1.65em] whitespace-pre', toneClass[e.tone ?? 'fg'])}>
+            <p key={e.id} dir="auto" className={cn('min-h-[1.65em]', content.rtl ? 'whitespace-pre-wrap' : 'whitespace-pre', toneClass[e.tone ?? 'fg'])}>
               {e.text}
             </p>
           ),
         )}
 
         <label className="mt-2 flex items-center">
-          <span className="sr-only">Terminal command</span>
+          <span className="sr-only">{t.terminal.input}</span>
           <span className="shrink-0 text-ok" aria-hidden="true">
             {PROMPT_USER}
           </span>

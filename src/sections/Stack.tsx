@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView } from 'framer-motion'
-import { skillChains, skillGroups, skills, supportingTools } from '@/data/skills'
+import { skillEdges, supportingTools } from '@/data/skills'
+import { useContent } from '@/i18n'
 import { Section } from '@/components/Section'
 import { SectionHeader } from '@/components/SectionHeader'
 import { Reveal, Stagger, StaggerItem } from '@/animations/Reveal'
@@ -8,14 +9,13 @@ import { duration, ease } from '@/animations/tokens'
 import { useConnectorPaths } from '@/hooks/useConnectorPaths'
 import { usePreferences } from '@/hooks/usePreferences'
 import { cn } from '@/lib/cn'
-import { pad2, proficiencyLabel } from '@/lib/format'
+import { pad2 } from '@/lib/format'
 
 const CYCLE_MS = 3800
 
 const allEdges = (() => {
   const seen = new Set<string>()
-  return skillChains
-    .flatMap((c) => c.edges)
+  return skillEdges
     .filter(([a, b]) => {
       const key = `${a}->${b}`
       if (seen.has(key)) return false
@@ -29,7 +29,8 @@ export function Stack() {
   const sectionRef = useRef<HTMLDivElement>(null)
   const inView = useInView(sectionRef, { amount: 0.3 })
   const { reducedMotion } = usePreferences()
-  const { paths, register } = useConnectorPaths(mapRef, allEdges)
+  const { rtl, t, skills, skillGroups, skillChains } = useContent()
+  const { paths, register } = useConnectorPaths(mapRef, allEdges, rtl)
 
   const [chainIndex, setChainIndex] = useState(0)
   const [focusSkill, setFocusSkill] = useState<string | null>(null)
@@ -41,7 +42,7 @@ export function Stack() {
     if (!inView || userDriven || reducedMotion || focusSkill) return
     const id = window.setInterval(() => setChainIndex((i) => (i + 1) % skillChains.length), CYCLE_MS)
     return () => window.clearInterval(id)
-  }, [inView, userDriven, reducedMotion, focusSkill])
+  }, [inView, userDriven, reducedMotion, focusSkill, skillChains.length])
 
   const { litEdges, litNodes } = useMemo(() => {
     const edges = focusSkill ? allEdges.filter(([a, b]) => a === focusSkill || b === focusSkill) : chain.edges
@@ -56,28 +57,20 @@ export function Stack() {
   return (
     <Section id="stack" component="Stack" labelledBy="stack-title" className="overflow-hidden">
       <div ref={sectionRef}>
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+        <div>
           <SectionHeader
             id="stack-title"
             index="02"
-            eyebrow="Technology map"
-            title="Not a list of logos — a dependency graph."
-            description="How the tools I use connect into working systems. Solid nodes are what I use professionally; outlined nodes are what I’m actively exploring."
+            eyebrow={t.stack.eyebrow}
+            title={t.stack.title}
+            description={t.stack.description}
           />
-          <Reveal className="flex shrink-0 gap-6 font-mono text-[11px] text-fg-muted lg:pb-2">
-            <span className="flex items-center gap-2">
-              <span className="size-2 bg-accent" aria-hidden="true" /> {proficiencyLabel.strong}
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="size-2 border border-ai" aria-hidden="true" /> {proficiencyLabel.exploring}
-            </span>
-          </Reveal>
         </div>
 
         {/* Relationship selector */}
         <Reveal className="mt-14 border-y border-line py-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="scrollbar-none -mx-5 flex min-w-0 gap-1 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Show a relationship">
+            <div className="scrollbar-none -mx-5 flex min-w-0 gap-1 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label={t.stack.relationship}>
               {skillChains.map((c, i) => {
                 const selected = !focusSkill && i === chainIndex
                 return (
@@ -108,7 +101,7 @@ export function Stack() {
                 )
               })}
             </div>
-            <div className="min-h-10 lg:max-w-sm lg:text-right" aria-live="polite">
+            <div className="min-h-10 lg:max-w-sm lg:text-end" aria-live="polite">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={selectionKey}
@@ -155,7 +148,7 @@ export function Stack() {
               ))}
           </svg>
 
-          <Stagger className="relative grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 pl-10 sm:grid-cols-2 sm:pl-12 lg:grid-cols-4" gap={0.06}>
+          <Stagger className="relative grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 ps-10 sm:grid-cols-2 sm:ps-12 lg:grid-cols-4" gap={0.06}>
             {skillGroups.map((group, gi) => (
               <StaggerItem key={group.id}>
                 <h3 className="label-mono flex items-baseline gap-2 border-b border-line pb-3">
@@ -182,16 +175,15 @@ export function Stack() {
                             onBlur={() => setFocusSkill(null)}
                             onClick={() => setUserDriven(true)}
                             className={cn(
-                              'group flex w-fit items-center gap-3 py-1.5 text-left transition-opacity duration-300',
+                              'group flex w-fit items-center gap-3 py-1.5 text-start transition-opacity duration-300',
                               dim && 'opacity-40',
                             )}
                           >
                             <span
                               className={cn(
                                 'size-2 shrink-0 transition-[box-shadow,background-color] duration-300',
-                                skill.level === 'strong' ? 'bg-accent' : 'border border-ai',
-                                lit && skill.level === 'strong' && 'shadow-[0_0_0_4px_rgb(77_141_255/0.18)]',
-                                lit && skill.level === 'exploring' && 'bg-ai/30 shadow-[0_0_0_4px_rgb(167_139_250/0.15)]',
+                                'bg-accent',
+                                lit && 'shadow-[0_0_0_4px_rgb(77_141_255/0.18)]',
                               )}
                               aria-hidden="true"
                             />
@@ -199,7 +191,7 @@ export function Stack() {
                               {skill.label}
                             </span>
                           </button>
-                          <p id={`skill-note-${skill.id}`} className={cn('pl-5 font-mono text-[11px] transition-colors', lit ? 'text-fg-muted' : 'text-fg-dim/80')}>
+                          <p id={`skill-note-${skill.id}`} className={cn('ps-5 font-mono text-[11px] transition-colors', lit ? 'text-fg-muted' : 'text-fg-dim/80')}>
                             {skill.note}
                           </p>
                         </li>
@@ -212,11 +204,11 @@ export function Stack() {
         </div>
 
         <Reveal className="mt-16 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-line pt-6 font-mono text-[11.5px]">
-          <span className="text-fg-dim">also in the toolbox:</span>
+          <span className="text-fg-dim">{t.stack.also}</span>
           {supportingTools.map((t, i) => (
             <span key={t} className="text-fg-muted">
               {t}
-              {i < supportingTools.length - 1 && <span className="ml-4 text-ink-600">·</span>}
+              {i < supportingTools.length - 1 && <span className="ms-4 text-ink-600">·</span>}
             </span>
           ))}
         </Reveal>

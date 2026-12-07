@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView } from 'framer-motion'
-import { principles, thinkingStages } from '@/data/thinking'
+import { useContent } from '@/i18n'
 import { Section } from '@/components/Section'
 import { SectionHeader } from '@/components/SectionHeader'
 import { Reveal, Stagger, StaggerItem } from '@/animations/Reveal'
@@ -17,6 +17,7 @@ function Pipeline() {
   const { reducedMotion } = usePreferences()
   const [active, setActive] = useState(0)
   const [manual, setManual] = useState(false)
+  const { rtl, t, thinkingStages } = useContent()
   const stage = thinkingStages[active] ?? thinkingStages[0]!
   const last = thinkingStages.length - 1
 
@@ -24,7 +25,7 @@ function Pipeline() {
     if (!inView || manual || reducedMotion) return
     const id = window.setInterval(() => setActive((i) => (i + 1) % thinkingStages.length), ADVANCE_MS)
     return () => window.clearInterval(id)
-  }, [inView, manual, reducedMotion])
+  }, [inView, manual, reducedMotion, thinkingStages.length])
 
   const choose = (i: number) => {
     setManual(true)
@@ -38,13 +39,13 @@ function Pipeline() {
         <div className="relative min-w-[680px]">
           <div className="absolute left-[7%] right-[7%] top-[7px] h-px bg-line-strong" aria-hidden="true" />
           <motion.div
-            className="absolute left-[7%] top-[7px] h-px origin-left bg-accent"
-            style={{ width: '86%' }}
+            className="absolute start-[7%] top-[7px] h-px bg-accent"
+            style={{ width: '86%', originX: rtl ? 1 : 0 }}
             animate={{ scaleX: active / last }}
             transition={{ duration: duration.slow, ease: ease.out }}
             aria-hidden="true"
           />
-          <ol className="relative grid grid-cols-7" aria-label="Engineering process">
+          <ol className="relative grid grid-cols-7" aria-label={t.thinking.process}>
             {thinkingStages.map((s, i) => {
               const isActive = i === active
               const done = i < active
@@ -98,7 +99,7 @@ function Pipeline() {
           >
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-                stage {pad2(active + 1)} / {stage.label}
+                {t.thinking.stage} {pad2(active + 1)} / {stage.label}
               </p>
               <h3 className="mt-4 text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-[2.15rem] sm:leading-tight">
                 {stage.question}
@@ -124,9 +125,10 @@ function Pipeline() {
 
 /** Principles rendered as a passing test run. */
 function PrincipleSpec() {
+  const { principles } = useContent()
   return (
     <Reveal className="mt-20 border border-line bg-ink-900/60">
-      <div className="flex h-9 items-center justify-between border-b border-line px-4 font-mono text-[11px] text-fg-dim">
+      <div dir="ltr" className="flex h-9 items-center justify-between border-b border-line px-4 font-mono text-[11px] text-fg-dim">
         <span>dotnet test Principles.Tests</span>
         <span className="hidden sm:inline">net · Release</span>
       </div>
@@ -148,7 +150,7 @@ function PrincipleSpec() {
             </StaggerItem>
           ))}
         </Stagger>
-        <p className="mt-4 border-t border-line pt-3 text-fg-dim">
+        <p dir="ltr" className="mt-4 border-t border-line pt-3 text-fg-dim">
           Tests: <span className="text-ok">{principles.length} passed</span>, {principles.length} total
         </p>
       </div>
@@ -157,18 +159,19 @@ function PrincipleSpec() {
 }
 
 export function Thinking() {
+  const { t } = useContent()
   return (
     <Section id="thinking" component="Thinking" labelledBy="thinking-title">
       <SectionHeader
         id="thinking-title"
         index="05"
-        eyebrow="How I think"
+        eyebrow={t.thinking.eyebrow}
         title={
           <>
-            Input to production. <span className="text-fg-dim">Every stage matters.</span>
+            {t.thinking.title} <span className="text-fg-dim">{t.thinking.titleDim}</span>
           </>
         }
-        description="Technology lists say what someone has touched. This is how I actually approach a problem — hover or select a stage."
+        description={t.thinking.description}
       />
       <Pipeline />
       <PrincipleSpec />

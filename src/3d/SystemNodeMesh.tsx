@@ -18,6 +18,7 @@ interface SystemNodeMeshProps {
   pinned: boolean
   dimmed: boolean
   animate: boolean
+  showLabel: boolean
   onHover: (id: string | null) => void
   onSelect: (id: string) => void
 }
@@ -34,6 +35,7 @@ export function SystemNodeMesh({
   pinned,
   dimmed,
   animate,
+  showLabel,
   onHover,
   onSelect,
 }: SystemNodeMeshProps) {
@@ -111,6 +113,8 @@ export function SystemNodeMesh({
         <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
 
+      {showLabel && (
+        <>
       <Html position={[0, radius * 2.6, 0]} zIndexRange={[30, 10]} style={{ pointerEvents: 'none' }}>
         <div className="-translate-x-1/2 -translate-y-full">
           <button
@@ -141,6 +145,8 @@ export function SystemNodeMesh({
           </div>
         )}
       </Html>
+        </>
+      )}
     </group>
   )
 }

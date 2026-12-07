@@ -1,6 +1,7 @@
+import type { Localized } from '@/i18n/lang'
 import type { Principle, ThinkingStage } from '@/types/content'
 
-export const thinkingStages: ThinkingStage[] = [
+const stagesEn: ThinkingStage[] = [
   {
     id: 'input',
     label: 'Input',
@@ -59,7 +60,7 @@ export const thinkingStages: ThinkingStage[] = [
   },
 ]
 
-export const principles: Principle[] = [
+const principlesEn: Principle[] = [
   { key: 'correctness', statement: 'Business data must be right before it is fast or pretty.' },
   { key: 'maintainability', statement: 'Code is read far more than it is written.' },
   { key: 'architecture', statement: 'Boundaries are decisions — make them on purpose.' },
@@ -68,3 +69,26 @@ export const principles: Principle[] = [
   { key: 'boundaries', statement: 'Each module owns its data and its rules.' },
   { key: 'constraints', statement: 'Real-world limits shape good design.' },
 ]
+
+const stagesFa: ThinkingStage[] = [
+  { id: 'input', label: 'شناخت', question: 'دقیقاً قرار است چه مشکلی را حل کنیم؟', detail: 'اول کار آدم‌ها را می‌فهمم، بعد سراغ فریم‌ورک می‌روم: چه کسی از این بخش استفاده می‌کند، «درست» از نگاه او یعنی چه و اگر اشتباه کار کند چه اتفاقی می‌افتد.', practices: ['گفت‌وگو با کسانی که با برنامه کار می‌کنند', 'نوشتن مسئله در چند خط', 'پیدا کردن مرجع اصلی داده‌ها'] },
+  { id: 'constraints', label: 'محدودیت‌ها', question: 'چه چیزهایی را نمی‌شود تغییر داد؟', detail: 'داده‌های موجود، زمان تحویل، تعداد نفرات، سرور و الزامات قانونی. طراحی باید با این‌ها کنار بیاید؛ نادیده گرفتنشان فقط هزینه را به بعد می‌اندازد.', practices: ['جدا کردن بایدها از ترجیح‌ها', 'حفظ سازگاری با نسخه‌های قبل', 'دانستن حجم واقعی داده'] },
+  { id: 'design', label: 'طراحی', question: 'هر بخش تا کجا مسئول است؟', detail: 'مشخص می‌کنم ماژول‌ها و APIها چه مرزی دارند، هر داده مال کدام بخش است و چه کاری باید در پس‌زمینه انجام شود. ساده‌ترین ساختاری را انتخاب می‌کنم که سال بعد هم جواب بدهد.', practices: ['اول توافق روی قرارداد API', 'وابستگی‌های روشن', 'نوشتن دلیل هر تصمیم'] },
+  { id: 'implementation', label: 'پیاده‌سازی', question: 'نفر بعدی از این کد سر درمی‌آورد؟', detail: 'کد ساده و خوانا را به کد زیرکانه ترجیح می‌دهم. تکه‌های کوچک با اسم‌های گویا، و امنیتی که در زیرساخت رعایت شده تا کسی مجبور نباشد هر بار یادش بماند.', practices: ['اشتباه کردن را سخت کنیم', 'خطاها واضح و زود دیده شوند', 'اثر جانبی پنهان نداشته باشیم'] },
+  { id: 'test', label: 'آزمایش', question: 'از کجا مطمئن شویم درست کار می‌کند؟', detail: 'قوانین کسب‌وکار را مستقیم آزمایش می‌کنم و به محل اتصال بخش‌ها حساسم: پایگاه داده، ورود کاربران و تبادل داده.', practices: ['تست واحد برای قوانین', 'تست یکپارچگی برای اتصال‌ها', 'هر باگ، اول یک تست'] },
+  { id: 'measure', label: 'اندازه‌گیری', question: 'سرعتش کافی است؟ از کجا بدانیم؟', detail: 'درباره سرعت حدس نمی‌زنم؛ Execution Plan، زمان پاسخ و لاگ‌ها را نگاه می‌کنم و همان جایی را بهبود می‌دهم که واقعاً کند است.', practices: ['بررسی Execution Plan', 'لاگ منظم و قابل جست‌وجو', 'مقایسه قبل و بعد'] },
+  { id: 'ship', label: 'انتشار', question: 'اگر مشکلی پیش آمد، می‌توانیم برگردیم؟', detail: 'تغییرها را کوچک و برگشت‌پذیر منتشر می‌کنم تا کار مشتری متوقف نشود. تحویل درست هم جزئی از برنامه‌نویسی است.', practices: ['انتشار در گام‌های کوچک', 'تغییر امن پایگاه داده', 'زیر نظر گرفتن پس از انتشار'] },
+]
+
+const principlesFa: Principle[] = [
+  { key: 'correctness', statement: 'عدد غلط، هر چقدر هم سریع نمایش داده شود، به درد نمی‌خورد.' },
+  { key: 'maintainability', statement: 'کد را یک بار می‌نویسیم و بارها می‌خوانیم.' },
+  { key: 'architecture', statement: 'مرز بین بخش‌ها باید آگاهانه کشیده شود.' },
+  { key: 'performance', statement: 'اول اندازه بگیر، بعد بهینه کن.' },
+  { key: 'security', statement: 'کنترل دسترسی از روز اول هست، نه آخر کار.' },
+  { key: 'boundaries', statement: 'هر ماژول صاحب داده و قوانین خودش است.' },
+  { key: 'constraints', statement: 'طراحی خوب از دل محدودیت‌های واقعی بیرون می‌آید.' },
+]
+
+export const thinkingStages: Localized<ThinkingStage[]> = { en: stagesEn, fa: stagesFa }
+export const principles: Localized<Principle[]> = { en: principlesEn, fa: principlesFa }

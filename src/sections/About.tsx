@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
-import { profile } from '@/data/profile'
+import { profile as profiles } from '@/data/profile'
+import { useContent } from '@/i18n'
 import { Section } from '@/components/Section'
 import { SectionHeader } from '@/components/SectionHeader'
 import { CodePanel } from '@/components/CodePanel'
-import { StatusDot } from '@/components/StatusDot'
 import { Reveal, Stagger, StaggerItem } from '@/animations/Reveal'
 import { useClock } from '@/hooks/useClock'
 
+// The code sample is C#, so it stays in English whatever the page language is.
+const source = profiles.en
 const list = (items: string[]) => `[${items.map((s) => `"${s}"`).join(', ')}]`
 
 /** The profile, expressed the way I'd model it. Generated from profile data. */
@@ -14,11 +16,11 @@ const engineerSource = `namespace Javaheri.Profile;
 
 public sealed record Engineer
 {
-    public string Name { get; } = "${profile.name}";
-    public string Role { get; } = "${profile.roles[0]}";
-    public string Focus { get; } = "${profile.focus}";
-    public string[] Stack { get; } = ${list(profile.stack)};
-    public string[] Interests { get; } = ${list(profile.interests)};
+    public string Name { get; } = "${source.name}";
+    public string Role { get; } = "${source.roles[0]}";
+    public string Focus { get; } = "${source.focus}";
+    public string[] Stack { get; } = ${list(source.stack)};
+    public string[] Interests { get; } = ${list(source.interests)};
 
     // Correct first. Then fast. Then shipped.
     public Task<Release> HandleAsync(Problem problem, CancellationToken ct) =>
@@ -31,34 +33,36 @@ public sealed record Engineer
 }`
 
 export function About() {
-  const time = useClock(profile.location.timeZone, 30_000)
+  const { profile, t } = useContent()
+  const time = useClock(profile.timeZone, 30_000)
 
   const rows: Array<{ key: string; value: ReactNode }> = [
-    { key: 'Name', value: profile.name },
-    { key: 'Role', value: profile.roles[0] },
-    { key: 'Focus', value: profile.focus },
-    { key: 'Stack', value: profile.stack.join(' / ') },
-    { key: 'Interests', value: profile.interests.join(' / ') },
+    { key: t.about.name, value: profile.name },
+    { key: t.about.role, value: profile.roles[0] },
+    { key: t.about.focus, value: profile.focus },
+    { key: t.about.stack, value: <bdi dir="ltr">{profiles.en.stack.join(' / ')}</bdi> },
+    { key: t.about.interests, value: profile.interests.join(' / ') },
     {
-      key: 'Location',
+      key: t.about.location,
       value: (
         <>
-          {profile.location.country} <span className="text-fg-dim">· {time.slice(0, 5)} local</span>
+          {profile.location}{' '}
+          <span className="text-fg-dim">
+            · {time.slice(0, 5)} {t.about.local}
+          </span>
         </>
       ),
     },
-    ...(profile.availability
-      ? [
-          {
-            key: 'Status',
-            value: (
-              <span className="flex items-center gap-2">
-                <StatusDot /> {profile.availability}
-              </span>
-            ),
-          },
-        ]
-      : []),
+    {
+      key: t.about.education,
+      value: (
+        <>
+          {profile.education.degree}
+          <span className="mt-0.5 block text-[13px] text-fg-muted">{profile.education.school}</span>
+          <span className="block font-mono text-[11.5px] text-fg-dim">{profile.education.period}</span>
+        </>
+      ),
+    },
   ]
 
   return (
@@ -66,10 +70,10 @@ export function About() {
       <SectionHeader
         id="about-title"
         index="01"
-        eyebrow="About the engineer"
+        eyebrow={t.about.eyebrow}
         title={
           <>
-            Backend first. <span className="text-fg-dim">Systems over screens.</span>
+            {t.about.title} <span className="text-fg-dim">{t.about.titleDim}</span>
           </>
         }
       />
@@ -78,8 +82,8 @@ export function About() {
         <div>
           <Reveal>
             <div className="label-mono mb-3 flex items-center justify-between border-b border-line pb-3">
-              <span>Engineer profile</span>
-              <span className="text-fg-dim">inspect --verbose</span>
+              <span>{t.about.panel}</span>
+              <span dir="ltr" className="text-fg-dim">inspect --verbose</span>
             </div>
           </Reveal>
           <Stagger className="divide-y divide-line" gap={0.05}>
@@ -116,7 +120,7 @@ export function About() {
         <Reveal y={28} className="lg:pt-8">
           <CodePanel filename="Engineer.cs" code={engineerSource} />
           <p className="mt-3 font-mono text-[11px] text-fg-dim">
-            <span className="text-ok">✓</span> Build succeeded · illustrative, not production code
+            <span className="text-ok">✓</span> {t.about.build}
           </p>
         </Reveal>
       </div>
